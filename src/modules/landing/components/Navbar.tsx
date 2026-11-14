@@ -73,8 +73,8 @@ export function Navbar() {
               aria-label={translations.navbar.language}
             >
               <span
-              className={`fi fi-${selectedLanguage.flag}`}
-              aria-label={selectedLanguage.label}
+                className={`fi fi-${selectedLanguage.flag}`}
+                aria-label={selectedLanguage.label}
               />
               <span>{selectedLanguage.code.toUpperCase()}</span>
               <ChevronDown
@@ -95,8 +95,8 @@ export function Navbar() {
                     className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink transition-colors hover:bg-field"
                   >
                     <span
-                    className={`fi fi-${option.flag}`}
-                    aria-label={option.label}
+                      className={`fi fi-${option.flag}`}
+                      aria-label={option.label}
                     />
                     <span className="flex-1 text-left">{option.label}</span>
                     {language === option.code && (
@@ -108,6 +108,7 @@ export function Navbar() {
             )}
           </div>
 
+          {/* Acceso */}
           <div className="flex items-center gap-5 border-l border-line pl-6">
             <Link
               href="/login"
@@ -117,10 +118,10 @@ export function Navbar() {
             </Link>
 
             <Link
-              href="/sign-up"
+              href="/contact"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-all hover:bg-primary-dark"
             >
-              {translations.navbar.signUp}
+              {translations.navbar.requestAccess}
             </Link>
           </div>
         </div>
@@ -190,11 +191,11 @@ export function Navbar() {
             </Link>
 
             <Link
-              href="/sign-up"
+              href="/contact"
               onClick={() => setIsMenuOpen(false)}
               className="inline-flex items-center justify-center rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white"
             >
-              {translations.navbar.signUp}
+              {translations.navbar.requestAccess}
             </Link>
           </div>
         </div>

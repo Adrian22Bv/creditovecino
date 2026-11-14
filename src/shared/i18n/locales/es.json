@@ -1,4 +1,3 @@
-
 {
   "benefits": {
     "collectionsDescription": "Organiza los pagos pendientes y lleva un mejor seguimiento de tus cobros.",
@@ -12,6 +11,31 @@
     "interestTitle": "Intereses claros",
     "label": "Beneficios",
     "title": "Todo lo que necesitas para controlar tu negocio"
+  },
+  "contact": {
+    "accept": "Entendido",
+    "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+    "backHome": "Volver al inicio",
+    "businessName": "Nombre del negocio",
+    "businessNamePlaceholder": "Ej. Bodega San José",
+    "close": "Cerrar",
+    "description": "Cuéntanos sobre tu negocio. Nuestro equipo revisará tu solicitud.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "correo@ejemplo.com",
+    "fullName": "Nombre completo",
+    "fullNamePlaceholder": "Ingresa tu nombre",
+    "invalidEmail": "El correo debe tener un formato válido. Ejemplo: usuario@gmail.com",
+    "invalidPhone": "El teléfono debe contener exactamente 9 dígitos.",
+    "login": "Inicia sesión",
+    "message": "Cuéntanos sobre tu negocio",
+    "messagePlaceholder": "¿Qué tipo de negocio administras?",
+    "phone": "Teléfono",
+    "phonePlaceholder": "Ej. 987654321",
+    "requiredFields": "Completa todos los campos antes de continuar.",
+    "successDescription": "Hemos recibido tu solicitud de acceso. Gracias por tu interés en CréditoVecino.",
+    "successTitle": "¡Solicitud enviada!",
+    "submit": "Enviar solicitud",
+    "title": "Solicita acceso a CréditoVecino"
   },
   "footer": {
     "articles": "Artículos",
@@ -36,7 +60,7 @@
     "highlight1": "Intereses por día",
     "highlight2": "Cuotas organizadas",
     "highlight3": "Límites de crédito",
-    "primaryButton": "Crear mi cuenta",
+    "primaryButton": "Solicitar acceso",
     "secondaryButton": "Conocer la plataforma",
     "title": "El fiado de tu negocio,",
     "titleHighlight": "ahora bajo control.",
@@ -65,7 +89,7 @@
     "language": "Idioma",
     "login": "Ingresar",
     "profiles": "Perfiles",
-    "signUp": "Crear cuenta"
+    "requestAccess": "Solicitar acceso"
   },
   "productPreview": {
     "businessSummary": "Resumen del negocio",
