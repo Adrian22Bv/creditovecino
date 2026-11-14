@@ -1,14 +1,20 @@
 {
+  "authErrors": {
+    "accountInactive": "Sua conta está desativada. Entre em contato com o administrador.",
+    "generalError": "Ocorreu um erro. Tente novamente.",
+    "invalidCredentials": "O e-mail ou a senha estão incorretos.",
+    "profileNotFound": "Nenhum perfil foi encontrado associado à sua conta."
+  },
   "benefits": {
     "collectionsDescription": "Organize os pagamentos pendentes e acompanhe melhor suas cobranças.",
     "collectionsTitle": "Cobranças organizadas",
     "creditDescription": "Defina limites de crédito e controle quanto cada cliente pode comprar fiado.",
     "creditTitle": "Limites de crédito",
     "description": "Ferramentas desenvolvidas para ajudar você a controlar melhor as vendas a crédito do seu negócio.",
-    "installmentsDescription": "Divida os pagamentos em parcelas e saiba quanto cada cliente precisa pagar.",
+    "installmentsDescription": "Divida os pagamentos em parcelas e saiba quanto cada cliente deve pagar.",
     "installmentsTitle": "Parcelas organizadas",
-    "interestDescription": "Calcule os juros com clareza e saiba quanto cada cliente precisa pagar.",
-    "interestTitle": "Juros transparentes",
+    "interestDescription": "Calcule os juros com clareza e saiba quanto cada cliente deve pagar.",
+    "interestTitle": "Juros claros",
     "label": "Benefícios",
     "title": "Tudo o que você precisa para controlar seu negócio"
   },
@@ -24,7 +30,7 @@
     "emailPlaceholder": "email@exemplo.com",
     "fullName": "Nome completo",
     "fullNamePlaceholder": "Digite seu nome",
-    "invalidEmail": "Digite um endereço de e-mail válido. Exemplo: usuario@gmail.com",
+    "invalidEmail": "Digite um e-mail válido. Exemplo: usuario@gmail.com",
     "invalidPhone": "O telefone deve conter exatamente 9 dígitos.",
     "login": "Entrar",
     "message": "Conte-nos sobre seu negócio",
@@ -32,14 +38,14 @@
     "phone": "Telefone",
     "phonePlaceholder": "Ex.: 987654321",
     "requiredFields": "Preencha todos os campos antes de continuar.",
-    "successDescription": "Recebemos sua solicitação de acesso. Obrigado pelo interesse no CréditoVecino.",
+    "successDescription": "Recebemos sua solicitação de acesso. Obrigado pelo seu interesse no CréditoVecino.",
     "successTitle": "Solicitação enviada!",
     "submit": "Enviar solicitação",
     "title": "Solicite acesso ao CréditoVecino"
   },
   "footer": {
     "articles": "Artigos",
-    "complaints": "Livro de Reclamações",
+    "complaints": "Livro de reclamações",
     "content": "Conteúdo",
     "copyright": "Todos os direitos reservados.",
     "description": "Uma maneira mais clara e organizada de administrar as vendas a crédito do seu negócio. Mantenha suas contas sob controle.",
@@ -54,21 +60,21 @@
   },
   "hero": {
     "badge": "Controle seu negócio com clareza",
-    "description": "Gerencie suas vendas a crédito, calcule juros, organize as parcelas e mantenha as contas dos seus clientes sempre claras.",
-    "floatingLabel": "Controle de crédito",
+    "description": "Gerencie suas vendas a crédito, calcule juros, organize parcelas e mantenha as contas dos seus clientes sempre claras.",
+    "floatingLabel": "Controle de créditos",
     "floatingTitle": "Mais organizado",
     "highlight1": "Juros por dia",
     "highlight2": "Parcelas organizadas",
     "highlight3": "Limites de crédito",
     "primaryButton": "Solicitar acesso",
     "secondaryButton": "Conhecer a plataforma",
-    "title": "As vendas fiado do seu negócio,",
+    "title": "O fiado do seu negócio,",
     "titleHighlight": "agora sob controle.",
     "trustDescription": "Mais clareza para administrar seu negócio.",
     "trustTitle": "Tudo organizado em um só lugar"
   },
   "howItWorks": {
-    "description": "Comece a organizar as vendas a crédito do seu negócio em apenas alguns passos simples.",
+    "description": "Comece a organizar as vendas a crédito do seu negócio em alguns passos simples.",
     "label": "Como funciona",
     "nextStep": "Próxima etapa",
     "step1Description": "Cadastre seu negócio e configure as condições de crédito que utilizará.",
@@ -79,9 +85,26 @@
     "step3Title": "Controle seus créditos",
     "title": "Comece a organizar seu negócio"
   },
+  "login": {
+    "accessPrompt": "Ainda não tem acesso?",
+    "backHome": "Voltar ao início",
+    "brandDescription": "Gestão de Crédito para o Comércio de Bairro",
+    "email": "E-mail",
+    "emailPlaceholder": "Digite seu e-mail",
+    "forgotPassword": "Esqueceu sua senha?",
+    "hidePassword": "Ocultar senha",
+    "loading": "Entrando...",
+    "password": "Senha",
+    "passwordPlaceholder": "Digite sua senha",
+    "requestAccess": "Solicitar acesso",
+    "showPassword": "Mostrar senha",
+    "submit": "Entrar",
+    "subtitle": "Digite suas credenciais para acessar sua conta.",
+    "title": "Entrar"
+  },
   "metadata": {
     "description": "Calcule juros por dia, organize parcelas e controle o limite de crédito de cada cliente.",
-    "title": "CréditoVecino | Controle as vendas fiado do seu negócio"
+    "title": "CréditoVecino | Controle o fiado do seu negócio"
   },
   "navbar": {
     "benefits": "Benefícios",
@@ -111,7 +134,7 @@
     "businessDescription": "Gerencie seus produtos, registre vendas a crédito e mantenha o controle dos seus clientes e pagamentos.",
     "businessLabel": "Gestão do negócio",
     "businessTitle": "Dono do negócio",
-    "customerDescription": "Consulte suas compras a crédito, revise suas parcelas e verifique o status dos seus pagamentos.",
+    "customerDescription": "Consulte suas compras a crédito, revise suas parcelas e conheça o status dos seus pagamentos.",
     "customerLabel": "Consulta de créditos",
     "customerTitle": "Cliente",
     "description": "Cada usuário conta com ferramentas adaptadas às suas necessidades.",

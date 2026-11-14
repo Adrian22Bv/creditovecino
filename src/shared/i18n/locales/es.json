@@ -1,4 +1,10 @@
 {
+  "authErrors": {
+    "accountInactive": "Tu cuenta está desactivada. Contacta con el administrador.",
+    "generalError": "Ocurrió un error. Inténtalo nuevamente.",
+    "invalidCredentials": "El correo electrónico o la contraseña son incorrectos.",
+    "profileNotFound": "No se encontró un perfil asociado a tu cuenta."
+  },
   "benefits": {
     "collectionsDescription": "Organiza los pagos pendientes y lleva un mejor seguimiento de tus cobros.",
     "collectionsTitle": "Cobros organizados",
@@ -78,6 +84,23 @@
     "step3Description": "Consulta las cuotas, controla los pagos y revisa las cuentas pendientes.",
     "step3Title": "Controla tus créditos",
     "title": "Comienza a organizar tu negocio"
+  },
+  "login": {
+    "accessPrompt": "¿Aún no tienes acceso?",
+    "backHome": "Volver al inicio",
+    "brandDescription": "Gestión de Créditos para el Comercio de Barrio",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "Ingresa tu correo electrónico",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "hidePassword": "Ocultar contraseña",
+    "loading": "Ingresando...",
+    "password": "Contraseña",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "requestAccess": "Solicitar acceso",
+    "showPassword": "Mostrar contraseña",
+    "submit": "Iniciar sesión",
+    "subtitle": "Ingresa tus credenciales para acceder a tu cuenta.",
+    "title": "Iniciar sesión"
   },
   "metadata": {
     "description": "Calcula intereses por día, organiza cuotas y controla el límite de crédito de cada cliente.",
