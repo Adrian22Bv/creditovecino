@@ -42,6 +42,21 @@ export default function StoresPage() {
 
   const stores = data?.stores ?? [];
 
+  // Traducir códigos de error devueltos por la API.
+  const getApiErrorMessage = (code?: string): string => {
+    const errors = t.apiErrors;
+
+    if (
+      code &&
+      Object.prototype.hasOwnProperty.call(errors, code)
+    ) {
+      return errors[code as keyof typeof errors];
+    }
+
+    return t.statusDialog.error;
+  };
+
+  // Filtrar tiendas por nombre, RUC, tipo y administrador.
   const filteredStores = useMemo(() => {
     const normalizedSearch = search.toLowerCase().trim();
 
@@ -64,23 +79,28 @@ export default function StoresPage() {
     });
   }, [stores, search, status]);
 
+  // Navegar al registro de una nueva tienda.
   const handleCreate = () => {
     router.push("/admin/stores/new");
   };
 
+  // Abrir detalles de una tienda.
   const handleView = (store: StoreListItem) => {
     setSelectedStore(store);
   };
 
+  // Navegar a la edición de una tienda.
   const handleEdit = (store: StoreListItem) => {
     router.push(`/admin/stores/${store.id}/edit`);
   };
 
+  // Abrir confirmación para cambiar el estado.
   const handleToggleStatus = (store: StoreListItem) => {
     setFeedback(null);
     setPendingStore(store);
   };
 
+  // Confirmar activación o desactivación.
   const confirmToggleStatus = async () => {
     if (!pendingStore || isUpdating) return;
 
@@ -109,7 +129,7 @@ export default function StoresPage() {
         type: "error",
         message:
           err instanceof Error
-            ? err.message
+            ? getApiErrorMessage(err.message)
             : t.statusDialog.error,
       });
     } finally {
@@ -117,6 +137,7 @@ export default function StoresPage() {
     }
   };
 
+  // Formatear fechas según el idioma seleccionado.
   const formatDate = (date: string) => {
     return new Intl.DateTimeFormat(
       language === "en"
@@ -311,6 +332,7 @@ export default function StoresPage() {
                 >
                   {t.viewDialog.title}
                 </h2>
+
                 <p className="mt-1 text-sm text-secondary">
                   {t.viewDialog.description}
                 </p>
@@ -333,6 +355,7 @@ export default function StoresPage() {
                     <p className="text-lg font-semibold text-text">
                       {selectedStore.name}
                     </p>
+
                     <p className="mt-1 text-sm text-secondary">
                       {selectedStore.type}
                     </p>
