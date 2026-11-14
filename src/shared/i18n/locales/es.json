@@ -1,0 +1,97 @@
+
+{
+  "benefits": {
+    "collectionsDescription": "Organiza los pagos pendientes y lleva un mejor seguimiento de tus cobros.",
+    "collectionsTitle": "Cobros organizados",
+    "creditDescription": "Establece límites de crédito y controla cuánto puede fiar cada cliente.",
+    "creditTitle": "Límites de crédito",
+    "description": "Herramientas diseñadas para que tengas un mejor control de las ventas al crédito de tu negocio.",
+    "installmentsDescription": "Distribuye los pagos en cuotas y conoce cuánto debe pagar cada cliente.",
+    "installmentsTitle": "Cuotas organizadas",
+    "interestDescription": "Calcula los intereses de forma clara y conoce cuánto debe pagar cada cliente.",
+    "interestTitle": "Intereses claros",
+    "label": "Beneficios",
+    "title": "Todo lo que necesitas para controlar tu negocio"
+  },
+  "footer": {
+    "articles": "Artículos",
+    "complaints": "Libro de Reclamaciones",
+    "content": "Contenido",
+    "copyright": "Todos los derechos reservados.",
+    "description": "Una forma más clara y ordenada de administrar las ventas al crédito de tu negocio. Mantén tus cuentas bajo control.",
+    "explore": "Explora",
+    "platform": "Plataforma",
+    "posts": "Publicaciones",
+    "privacy": "Privacidad",
+    "questions": "Preguntas frecuentes",
+    "resources": "Recursos",
+    "support": "Soporte",
+    "terms": "Términos"
+  },
+  "hero": {
+    "badge": "Controla tu negocio con claridad",
+    "description": "Administra tus ventas al crédito, calcula intereses, organiza las cuotas y mantén las cuentas de tus clientes siempre claras.",
+    "floatingLabel": "Control de créditos",
+    "floatingTitle": "Más organizado",
+    "highlight1": "Intereses por día",
+    "highlight2": "Cuotas organizadas",
+    "highlight3": "Límites de crédito",
+    "primaryButton": "Crear mi cuenta",
+    "secondaryButton": "Conocer la plataforma",
+    "title": "El fiado de tu negocio,",
+    "titleHighlight": "ahora bajo control.",
+    "trustDescription": "Más claridad para administrar tu negocio.",
+    "trustTitle": "Todo organizado en un solo lugar"
+  },
+  "howItWorks": {
+    "description": "Empieza a organizar las ventas al crédito de tu negocio en unos simples pasos.",
+    "label": "Cómo funciona",
+    "nextStep": "Siguiente paso",
+    "step1Description": "Registra tu negocio y configura las condiciones de crédito que utilizarás.",
+    "step1Title": "Configura tu negocio",
+    "step2Description": "Registra a tus clientes y sus compras al crédito de manera sencilla.",
+    "step2Title": "Registra tus ventas",
+    "step3Description": "Consulta las cuotas, controla los pagos y revisa las cuentas pendientes.",
+    "step3Title": "Controla tus créditos",
+    "title": "Comienza a organizar tu negocio"
+  },
+  "metadata": {
+    "description": "Calcula intereses por día, organiza cuotas y controla el límite de crédito de cada cliente.",
+    "title": "CréditoVecino | Controla el fiado de tu negocio"
+  },
+  "navbar": {
+    "benefits": "Beneficios",
+    "howItWorks": "Cómo funciona",
+    "language": "Idioma",
+    "login": "Ingresar",
+    "profiles": "Perfiles",
+    "signUp": "Crear cuenta"
+  },
+  "productPreview": {
+    "businessSummary": "Resumen del negocio",
+    "clearerAccounts": "Cuentas más claras",
+    "creditSales": "Ventas al crédito",
+    "date1": "15 Nov",
+    "date2": "20 Nov",
+    "demo": "Vista de demostración",
+    "due": "Vence",
+    "illustrativeSummary": "Resumen ilustrativo",
+    "pendingInstallments": "Cuotas pendientes",
+    "receivable": "Por cobrar",
+    "upcomingPayments": "Próximos pagos"
+  },
+  "profiles": {
+    "adminDescription": "Administra los negocios, supervisa las operaciones y consulta la información general de la plataforma.",
+    "adminLabel": "Administración",
+    "adminTitle": "Administrador",
+    "businessDescription": "Gestiona tus productos, registra ventas al crédito y mantén el control de tus clientes y pagos.",
+    "businessLabel": "Gestión del negocio",
+    "businessTitle": "Dueño del negocio",
+    "customerDescription": "Consulta tus compras al crédito, revisa tus cuotas y conoce el estado de tus pagos.",
+    "customerLabel": "Consulta de créditos",
+    "customerTitle": "Cliente",
+    "description": "Cada usuario cuenta con herramientas adaptadas a sus necesidades.",
+    "label": "Perfiles",
+    "title": "Una plataforma para cada necesidad"
+  }
+}

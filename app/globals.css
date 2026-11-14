@@ -1,26 +1,25 @@
+@import "flag-icons/css/flag-icons.min.css";
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--theme-primary);
+  --color-primary-dark: var(--theme-primary-dark);
+  --color-canvas: var(--theme-background);
+  --color-canvas-deep: var(--theme-background-gradient);
+  --color-surface: var(--theme-surface);
+  --color-field: var(--theme-field);
+  --color-table-header: var(--theme-table-header);
+  --color-line: var(--theme-border);
+  --color-ink: var(--theme-text);
+  --color-muted: var(--theme-text-secondary);
+  --color-success: var(--theme-success);
+  --color-warning: var(--theme-warning);
+  --color-danger: var(--theme-danger);
+  --color-accent: var(--theme-accent);
+
+  --font-sans: var(--font-inter), var(--theme-font-family), ui-sans-serif,
+    system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  scroll-behavior: smooth;
 }

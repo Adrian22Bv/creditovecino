@@ -1,0 +1,97 @@
+
+{
+  "benefits": {
+    "collectionsDescription": "Organize pending payments and keep better track of your collections.",
+    "collectionsTitle": "Organized collections",
+    "creditDescription": "Set credit limits and control how much each customer can borrow.",
+    "creditTitle": "Credit limits",
+    "description": "Tools designed to help you better manage your business credit sales.",
+    "installmentsDescription": "Split payments into installments and know how much each customer needs to pay.",
+    "installmentsTitle": "Organized installments",
+    "interestDescription": "Calculate interest clearly and know how much each customer needs to pay.",
+    "interestTitle": "Clear interest calculations",
+    "label": "Benefits",
+    "title": "Everything you need to manage your business"
+  },
+  "footer": {
+    "articles": "Articles",
+    "complaints": "Complaints Book",
+    "content": "Content",
+    "copyright": "All rights reserved.",
+    "description": "A clearer and more organized way to manage your business credit sales. Keep your accounts under control.",
+    "explore": "Explore",
+    "platform": "Platform",
+    "posts": "Posts",
+    "privacy": "Privacy",
+    "questions": "Frequently asked questions",
+    "resources": "Resources",
+    "support": "Support",
+    "terms": "Terms"
+  },
+  "hero": {
+    "badge": "Manage your business with clarity",
+    "description": "Manage your credit sales, calculate interest, organize installments, and keep your customers' accounts clear.",
+    "floatingLabel": "Credit management",
+    "floatingTitle": "More organized",
+    "highlight1": "Daily interest",
+    "highlight2": "Organized installments",
+    "highlight3": "Credit limits",
+    "primaryButton": "Create my account",
+    "secondaryButton": "Explore the platform",
+    "title": "Your business credit sales,",
+    "titleHighlight": "now under control.",
+    "trustDescription": "More clarity when managing your business.",
+    "trustTitle": "Everything organized in one place"
+  },
+  "howItWorks": {
+    "description": "Start organizing your business credit sales in just a few simple steps.",
+    "label": "How it works",
+    "nextStep": "Next step",
+    "step1Description": "Register your business and configure the credit terms you will use.",
+    "step1Title": "Set up your business",
+    "step2Description": "Easily register your customers and their credit purchases.",
+    "step2Title": "Record your sales",
+    "step3Description": "Check installments, track payments, and review outstanding balances.",
+    "step3Title": "Manage your credit sales",
+    "title": "Start organizing your business"
+  },
+  "metadata": {
+    "description": "Calculate daily interest, organize installments, and manage each customer's credit limit.",
+    "title": "CréditoVecino | Manage your business credit sales"
+  },
+  "navbar": {
+    "benefits": "Benefits",
+    "howItWorks": "How it works",
+    "language": "Language",
+    "login": "Log in",
+    "profiles": "Profiles",
+    "signUp": "Sign up"
+  },
+  "productPreview": {
+    "businessSummary": "Business summary",
+    "clearerAccounts": "Clearer accounts",
+    "creditSales": "Credit sales",
+    "date1": "Nov 15",
+    "date2": "Nov 20",
+    "demo": "Demo preview",
+    "due": "Due",
+    "illustrativeSummary": "Illustrative summary",
+    "pendingInstallments": "Pending installments",
+    "receivable": "Accounts receivable",
+    "upcomingPayments": "Upcoming payments"
+  },
+  "profiles": {
+    "adminDescription": "Manage businesses, monitor operations, and view general platform information.",
+    "adminLabel": "Administration",
+    "adminTitle": "Administrator",
+    "businessDescription": "Manage your products, record credit sales, and keep track of your customers and payments.",
+    "businessLabel": "Business management",
+    "businessTitle": "Business owner",
+    "customerDescription": "View your credit purchases, check your installments, and track your payments.",
+    "customerLabel": "Credit information",
+    "customerTitle": "Customer",
+    "description": "Each user has access to tools tailored to their needs.",
+    "label": "Profiles",
+    "title": "A platform for every need"
+  }
+}
