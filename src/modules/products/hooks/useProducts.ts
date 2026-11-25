@@ -7,6 +7,7 @@ import {
   createProduct,
   updateProduct,
   updateProductStatus,
+  deleteProduct as deleteProductService,
 } from "../services/productService";
 
 import type {
@@ -58,11 +59,7 @@ export function useProducts(storeId: string) {
       setCategories(result.categories);
       setStats(result.stats);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "PRODUCTS_LOAD_FAILED"
-      );
+      setError(err instanceof Error ? err.message : "PRODUCTS_LOAD_FAILED");
     } finally {
       setIsLoading(false);
     }
@@ -95,11 +92,7 @@ export function useProducts(storeId: string) {
         await createProduct(product);
         await fetchProducts();
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "PRODUCT_CREATE_FAILED"
-        );
+        setError(err instanceof Error ? err.message : "PRODUCT_CREATE_FAILED");
         throw err;
       } finally {
         setIsSaving(false);
@@ -117,11 +110,7 @@ export function useProducts(storeId: string) {
         await updateProduct(productId, updates);
         await fetchProducts();
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "PRODUCT_UPDATE_FAILED"
-        );
+        setError(err instanceof Error ? err.message : "PRODUCT_UPDATE_FAILED");
         throw err;
       } finally {
         setIsSaving(false);
@@ -139,11 +128,27 @@ export function useProducts(storeId: string) {
         await fetchProducts();
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : "PRODUCT_STATUS_UPDATE_FAILED"
+          err instanceof Error ? err.message : "PRODUCT_STATUS_UPDATE_FAILED"
         );
         throw err;
+      }
+    },
+    [fetchProducts]
+  );
+
+  const removeProduct = useCallback(
+    async (productId: string) => {
+      setIsSaving(true);
+      setError(null);
+
+      try {
+        await deleteProductService(productId);
+        await fetchProducts();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "PRODUCT_DELETE_FAILED");
+        throw err;
+      } finally {
+        setIsSaving(false);
       }
     },
     [fetchProducts]
@@ -163,5 +168,6 @@ export function useProducts(storeId: string) {
     addProduct,
     editProduct,
     changeProductStatus,
+    deleteProduct: removeProduct,
   };
 }

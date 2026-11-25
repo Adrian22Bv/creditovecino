@@ -32,13 +32,27 @@ const DEFAULT_FILTERS: ProductFilters = {
   status: "all",
 };
 
+const STORAGE_BUCKET = "products";
+
+function getStoragePath(imageUrl: string | null): string | null {
+  if (!imageUrl) return null;
+
+  const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  const markerIndex = imageUrl.indexOf(marker);
+
+  if (markerIndex === -1) return null;
+
+  return decodeURIComponent(
+    imageUrl.substring(markerIndex + marker.length).split("?")[0]
+  );
+}
+
 export async function getProductsData(
   storeId: string,
   filters: ProductFilters = DEFAULT_FILTERS
 ): Promise<ProductsData> {
   const supabase = createClient();
 
-  // Obtener todos los productos de la tienda para las estadísticas.
   const { data: allRecords, error: allError } = await supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -49,7 +63,6 @@ export async function getProductsData(
 
   const allProducts = (allRecords ?? []) as unknown as Product[];
 
-  // Aplicar filtros al listado.
   let query = supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -89,10 +102,8 @@ export async function getProductsData(
     categories,
     stats: {
       totalProducts: allProducts.length,
-      activeProducts: allProducts.filter((product) => product.is_active)
-        .length,
-      inactiveProducts: allProducts.filter((product) => !product.is_active)
-        .length,
+      activeProducts: allProducts.filter((product) => product.is_active).length,
+      inactiveProducts: allProducts.filter((product) => !product.is_active).length,
     },
   };
 }
@@ -149,4 +160,36 @@ export async function updateProductStatus(
     .eq("id", productId);
 
   if (error) throw error;
+}
+
+export async function deleteProduct(productId: string): Promise<void> {
+  const supabase = createClient();
+
+  // Obtener la imagen antes de eliminar el registro.
+  const { data: product, error: fetchError } = await supabase
+    .from("products")
+    .select("image_url")
+    .eq("id", productId)
+    .single();
+
+  if (fetchError) throw fetchError;
+
+  // Si la imagen pertenece a nuestro bucket, eliminarla primero.
+  const storagePath = getStoragePath(product.image_url);
+
+  if (storagePath) {
+    const { error: storageError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .remove([storagePath]);
+
+    if (storageError) throw storageError;
+  }
+
+  // Eliminar el producto de la base de datos.
+  const { error: deleteError } = await supabase
+    .from("products")
+    .delete()
+    .eq("id", productId);
+
+  if (deleteError) throw deleteError;
 }

@@ -42,8 +42,8 @@ const icons = [
 
 const routes = [
   "/dashboard",
-  "/dashboard/products",
-  "#",
+  "/products",
+  "/customers",
   "#",
   "#",
   "#",
@@ -167,7 +167,7 @@ export default function StoreDashboardLayout({
               : "items-center gap-3 rounded-lg px-3 py-3 text-sm"
           } font-medium transition-colors ${
             active
-              ? "bg-canvas text-primary-dark"
+              ? "bg-canvas text-primary-dark font-semibold"
               : "text-muted hover:bg-field hover:text-ink"
           } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         >
@@ -257,7 +257,7 @@ export default function StoreDashboardLayout({
             </span>
           </Link>
 
-          <div className="mx-3 mb-3 rounded-lg bg-canvas p-3">
+          <div className="mx-3 mb-4 rounded-xl border border-line bg-field/70 p-3">
             <p className="text-xs text-muted">{t.title}</p>
             <p className="mt-1 truncate text-sm font-semibold">
               {storeInfo.name}

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Eye, Pencil, Power } from "lucide-react";
+import { Eye, Pencil, Power, Package, Trash2 } from "lucide-react";
 import { useI18n } from "@/src/shared/i18n";
 import type { Product } from "../types/product.types";
 import ProductStatusBadge from "./ProductStatusBadge";
@@ -11,6 +11,7 @@ interface ProductsTableProps {
   onView: (product: Product) => void;
   onEdit: (product: Product) => void;
   onToggleStatus: (product: Product) => void;
+  onDelete: (product: Product) => void;
 }
 
 export default function ProductsTable({
@@ -18,12 +19,12 @@ export default function ProductsTable({
   onView,
   onEdit,
   onToggleStatus,
+  onDelete,
 }: ProductsTableProps) {
   const { translations } = useI18n();
   const t = translations.products.table;
 
-  const formatPrice = (price: number) =>
-    `S/ ${price.toFixed(2)}`;
+  const formatPrice = (price: number) => `S/ ${price.toFixed(2)}`;
 
   const purchaseModeLabel = (mode: Product["purchase_mode"]) => {
     switch (mode) {
@@ -38,7 +39,7 @@ export default function ProductsTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[900px] text-left text-sm">
+      <table className="w-full min-w-[950px] text-left text-sm">
         <thead>
           <tr className="border-b border-border bg-table-header text-secondary">
             <th className="px-4 py-3 font-semibold">{t.product}</th>
@@ -65,8 +66,27 @@ export default function ProductsTable({
                 key={product.id}
                 className="border-b border-border last:border-0 hover:bg-background/60"
               >
-                <td className="px-4 py-3 font-semibold text-text">
-                  {product.name}
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="size-11 shrink-0 rounded-lg border border-border object-cover"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Package size={20} />
+                      </div>
+                    )}
+
+                    <span className="font-semibold text-text">
+                      {product.name}
+                    </span>
+                  </div>
                 </td>
 
                 <td className="px-4 py-3 text-secondary">
@@ -123,6 +143,16 @@ export default function ProductsTable({
                       className="rounded-md p-2 text-secondary transition hover:bg-danger/10 hover:text-danger"
                     >
                       <Power size={17} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onDelete(product)}
+                      title="Eliminar producto"
+                      aria-label={`Eliminar: ${product.name}`}
+                      className="rounded-md p-2 text-secondary transition hover:bg-danger/10 hover:text-danger"
+                    >
+                      <Trash2 size={17} />
                     </button>
                   </div>
                 </td>

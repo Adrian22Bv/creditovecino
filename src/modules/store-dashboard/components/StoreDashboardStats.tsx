@@ -1,3 +1,4 @@
+
 import {
   Users,
   ShoppingBag,
@@ -5,8 +6,8 @@ import {
   Wallet,
 } from "lucide-react";
 
-import type { StoreDashboardStats as StoreStats } from "../types/storeDashboard.types";
 import type { Language } from "@/src/shared/i18n";
+import type { StoreDashboardStats as StoreStats } from "../types/storeDashboard.types";
 
 interface StoreDashboardStatsProps {
   stats: StoreStats;
@@ -57,6 +58,7 @@ export default function StoreDashboardStats({
       value: new Intl.NumberFormat(locale, {
         style: "currency",
         currency: "PEN",
+        maximumFractionDigits: 2,
       }).format(stats.pending),
       icon: Wallet,
     },
@@ -70,21 +72,23 @@ export default function StoreDashboardStats({
         return (
           <article
             key={item.key}
-            className="rounded-xl border border-line bg-surface p-5 shadow-sm"
+            className="group min-w-0 rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
           >
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-muted">
-                {item.label}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-muted">
+                  {item.label}
+                </p>
 
-              <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary-dark">
-                <Icon className="size-5" />
+                <p className="mt-4 break-words text-2xl font-bold tracking-tight text-ink tabular-nums sm:text-3xl">
+                  {item.value}
+                </p>
+              </div>
+
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark transition-all duration-200 group-hover:bg-primary group-hover:text-white">
+                <Icon className="size-5" strokeWidth={1.8} />
               </div>
             </div>
-
-            <p className="mt-4 text-2xl font-bold tracking-tight tabular-nums">
-              {item.value}
-            </p>
           </article>
         );
       })}

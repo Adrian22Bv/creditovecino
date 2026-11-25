@@ -1,4 +1,5 @@
-import { Clock } from "lucide-react";
+
+import { Clock, ArrowUpRight } from "lucide-react";
 
 import type { Language } from "@/src/shared/i18n";
 import type { StoreRecentOperation } from "../types/storeDashboard.types";
@@ -49,6 +50,7 @@ export default function StoreRecentOperations({
     new Intl.NumberFormat(locale, {
       style: "currency",
       currency: "PEN",
+      minimumFractionDigits: 2,
     }).format(amount);
 
   const getStatus = (status: string) => {
@@ -64,79 +66,113 @@ export default function StoreRecentOperations({
 
   const getStatusStyle = (status: string) => {
     const styles: Record<string, string> = {
-      pending: "bg-amber-100 text-amber-700",
-      paid: "bg-green-100 text-green-700",
-      overdue: "bg-red-100 text-red-700",
-      cancelled: "bg-gray-100 text-gray-600",
+      pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
+      paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+      overdue: "bg-red-50 text-red-700 ring-red-600/20",
+      cancelled: "bg-gray-100 text-gray-600 ring-gray-500/20",
     };
 
-    return styles[status.toLowerCase()] ?? "bg-gray-100 text-gray-600";
+    return (
+      styles[status.toLowerCase()] ??
+      "bg-gray-100 text-gray-600 ring-gray-500/20"
+    );
   };
 
+  const subtitle =
+    language === "en"
+      ? "Latest recorded transactions"
+      : language === "pt"
+        ? "Últimas operações registradas"
+        : "Últimas transacciones registradas";
+
   return (
-    <section className="mt-8 overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
-      <div className="flex items-center gap-2 border-b border-line p-5">
-        <Clock className="size-5 text-primary-dark" />
-        <h2 className="text-lg font-semibold">{t.title}</h2>
+    <section className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="flex items-center justify-between border-b border-line px-5 py-5 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark">
+            <Clock className="size-5" strokeWidth={1.8} />
+          </div>
+
+          <div>
+            <h2 className="font-semibold tracking-tight text-ink">
+              {t.title}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
+          </div>
+        </div>
+
+        <ArrowUpRight className="size-5 text-muted" />
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[750px] text-left text-sm">
-          <thead className="bg-table-header text-muted">
-            <tr>
-              {[t.purchase, t.customer, t.date, t.amount, t.modality, t.status].map(
-                (heading) => (
-                  <th key={heading} className="px-5 py-4 font-semibold">
-                    {heading}
-                  </th>
-                ),
-              )}
-            </tr>
-          </thead>
+      {operations.length === 0 ? (
+        <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-dark">
+            <Clock className="size-5" />
+          </div>
 
-          <tbody>
-            {operations.length === 0 ? (
+          <p className="text-sm font-medium text-ink">{t.empty}</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[750px] text-left text-sm">
+            <thead className="bg-background/70 text-muted">
               <tr>
-                <td colSpan={6} className="px-5 py-12 text-center text-muted">
-                  {t.empty}
-                </td>
+                {[t.purchase, t.customer, t.date, t.amount, t.modality, t.status].map(
+                  (heading) => (
+                    <th
+                      key={heading}
+                      className="whitespace-nowrap px-6 py-4 text-xs font-semibold uppercase tracking-wide"
+                    >
+                      {heading}
+                    </th>
+                  ),
+                )}
               </tr>
-            ) : (
-              operations.map((operation) => (
-                <tr key={operation.id} className="border-t border-line">
-                  <td className="px-5 py-4 font-medium">
-                    COMP-{operation.id.slice(-4).toUpperCase()}
+            </thead>
+
+            <tbody className="divide-y divide-line/70">
+              {operations.map((operation) => (
+                <tr
+                  key={operation.id}
+                  className="transition-colors duration-150 hover:bg-background/60"
+                >
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <span className="font-semibold text-primary-dark">
+                      COMP-{operation.id.slice(-4).toUpperCase()}
+                    </span>
                   </td>
 
-                  <td className="px-5 py-4">{operation.customerName}</td>
+                  <td className="max-w-[220px] truncate px-6 py-4 font-medium text-ink">
+                    {operation.customerName}
+                  </td>
 
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-6 py-4 text-muted">
                     {formatDate(operation.purchaseDate)}
                   </td>
 
-                  <td className="px-5 py-4 font-medium tabular-nums">
+                  <td className="whitespace-nowrap px-6 py-4 font-semibold tabular-nums text-ink">
                     {formatAmount(operation.amount)}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-6 py-4 text-muted">
                     {operation.modality.toLowerCase() === "credit"
                       ? t.credit
                       : t.cash}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-6 py-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusStyle(operation.status)}`}
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${getStatusStyle(operation.status)}`}
                     >
                       {getStatus(operation.status)}
                     </span>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

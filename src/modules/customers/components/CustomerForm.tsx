@@ -28,6 +28,16 @@ interface CustomerFormData {
   email: string;
   address: string;
   credit_limit: string;
+  currency: "PEN" | "USD";
+  rate_type: "TEA" | "TNA";
+  rate_value: string;
+  capitalization_days: string;
+  grace_days: string;
+  grace_type: "none" | "total" | "partial";
+  daily_late_rate: string;
+  max_financing_months: string;
+  cutoff_day: string;
+  payment_day_of_month: string;
 }
 
 const INITIAL_FORM: CustomerFormData = {
@@ -37,7 +47,17 @@ const INITIAL_FORM: CustomerFormData = {
   phone: "",
   email: "",
   address: "",
-  credit_limit: "0",
+  credit_limit: "500",
+  currency: "PEN",
+  rate_type: "TNA",
+  rate_value: "0.24",
+  capitalization_days: "12",
+  grace_days: "0",
+  grace_type: "none",
+  daily_late_rate: "0.001",
+  max_financing_months: "12",
+  cutoff_day: "30",
+  payment_day_of_month: "5",
 };
 
 export default function CustomerForm({
@@ -63,6 +83,20 @@ export default function CustomerForm({
         email: customer.email ?? "",
         address: customer.address ?? "",
         credit_limit: String(customer.credit_limit ?? 0),
+        currency: customer.currency ?? "PEN",
+        rate_type: customer.rate_type ?? "TNA",
+        rate_value: String(customer.rate_value ?? 0.24),
+        capitalization_days: String(customer.capitalization_days ?? 12),
+        grace_days: String(customer.grace_days ?? 0),
+        grace_type: customer.grace_type ?? "none",
+        daily_late_rate: String(customer.daily_late_rate ?? 0.001),
+        max_financing_months: String(
+          customer.max_financing_months ?? 12
+        ),
+        cutoff_day: String(customer.cutoff_day ?? 30),
+        payment_day_of_month: String(
+          customer.payment_day_of_month ?? 5
+        ),
       });
     } else {
       setForm(INITIAL_FORM);
@@ -85,9 +119,74 @@ export default function CustomerForm({
     setError("");
 
     const creditLimit = Number(form.credit_limit);
+    const rateValue = Number(form.rate_value);
+    const capitalizationDays = Number(form.capitalization_days);
+    const graceDays = Number(form.grace_days);
+    const dailyLateRate = Number(form.daily_late_rate);
+    const maxFinancingMonths = Number(form.max_financing_months);
+    const cutoffDay = Number(form.cutoff_day);
+    const paymentDay = Number(form.payment_day_of_month);
 
-    if (!Number.isFinite(creditLimit) || creditLimit < 0) {
-      setError(t.invalidCreditLimit);
+    if (
+      !Number.isFinite(creditLimit) ||
+      creditLimit < 0 ||
+      creditLimit > 5000
+    ) {
+      setError("El límite de crédito debe estar entre 0 y 5,000.");
+      return;
+    }
+
+    if (!Number.isFinite(rateValue) || rateValue <= 0) {
+      setError("La tasa de interés debe ser mayor que 0.");
+      return;
+    }
+
+    if (
+      form.rate_type === "TNA" &&
+      ![1, 12, 360].includes(capitalizationDays)
+    ) {
+      setError("La capitalización debe ser 1, 12 o 360 días.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(graceDays) ||
+      graceDays < 0 ||
+      graceDays > 30
+    ) {
+      setError("Los días de gracia deben estar entre 0 y 30.");
+      return;
+    }
+
+    if (!Number.isFinite(dailyLateRate) || dailyLateRate < 0) {
+      setError("La tasa de interés moratorio no puede ser negativa.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(maxFinancingMonths) ||
+      maxFinancingMonths < 1 ||
+      maxFinancingMonths > 12
+    ) {
+      setError("El plazo máximo debe estar entre 1 y 12 meses.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(cutoffDay) ||
+      cutoffDay < 1 ||
+      cutoffDay > 31
+    ) {
+      setError("El día de corte debe estar entre 1 y 31.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(paymentDay) ||
+      paymentDay < 1 ||
+      paymentDay > 31
+    ) {
+      setError("El día de pago debe estar entre 1 y 31.");
       return;
     }
 
@@ -99,6 +198,16 @@ export default function CustomerForm({
       email: form.email.trim() || null,
       address: form.address.trim() || null,
       credit_limit: creditLimit,
+      currency: form.currency,
+      rate_type: form.rate_type,
+      rate_value: rateValue,
+      capitalization_days: capitalizationDays,
+      grace_days: graceDays,
+      grace_type: form.grace_type,
+      daily_late_rate: dailyLateRate,
+      max_financing_months: maxFinancingMonths,
+      cutoff_day: cutoffDay,
+      payment_day_of_month: paymentDay,
     };
 
     try {
@@ -120,129 +229,337 @@ export default function CustomerForm({
 
   const labelClass = "text-sm font-medium text-ink";
 
+  const sectionClass =
+    "border-b border-line pb-5 last:border-0 last:pb-0";
+
+  const sectionTitleClass =
+    "mb-4 text-base font-semibold text-ink";
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
-        {/* Nombre completo */}
-        <div className="md:col-span-2">
-          <label className={labelClass}>
-            {t.fullName} *
-          </label>
-          <input
-            required
-            maxLength={150}
-            value={form.full_name}
-            onChange={(e) => updateField("full_name", e.target.value)}
-            placeholder="Ej. Juan Pérez García"
-            autoComplete="name"
-            className={inputClass}
-          />
-        </div>
+      {/* Datos personales */}
+      <section className={sectionClass}>
+        <h3 className={sectionTitleClass}>Datos personales</h3>
 
-        {/* Tipo de documento */}
-        <div>
-          <label className={labelClass}>
-            {t.documentType} *
-          </label>
-          <select
-            required
-            value={form.document_type}
-            onChange={(e) => updateField("document_type", e.target.value)}
-            className={inputClass}
-          >
-            <option value="DNI">DNI</option>
-            <option value="RUC">RUC</option>
-            <option value="CE">{t.foreignResidentCard}</option>
-            <option value="PASSPORT">{t.passport}</option>
-          </select>
-        </div>
+        <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <label className={labelClass}>
+              {t.fullName} *
+            </label>
+            <input
+              required
+              maxLength={150}
+              value={form.full_name}
+              onChange={(e) =>
+                updateField("full_name", e.target.value)
+              }
+              placeholder="Ej. Juan Pérez García"
+              autoComplete="name"
+              className={inputClass}
+            />
+          </div>
 
-        {/* Número de documento */}
-        <div>
-          <label className={labelClass}>
-            {t.documentNumber} *
-          </label>
-          <input
-            required
-            maxLength={20}
-            value={form.document_number}
-            onChange={(e) =>
-              updateField("document_number", e.target.value)
-            }
-            placeholder="Ej. 12345678"
-            className={inputClass}
-          />
-        </div>
+          <div>
+            <label className={labelClass}>
+              {t.documentType} *
+            </label>
+            <select
+              required
+              value={form.document_type}
+              onChange={(e) =>
+                updateField("document_type", e.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="DNI">DNI</option>
+              <option value="RUC">RUC</option>
+              <option value="CE">{t.foreignResidentCard}</option>
+              <option value="PASSPORT">{t.passport}</option>
+            </select>
+          </div>
 
-        {/* Teléfono */}
-        <div>
-          <label className={labelClass}>
-            {t.phone}
-          </label>
-          <input
-            type="tel"
-            maxLength={20}
-            value={form.phone}
-            onChange={(e) => updateField("phone", e.target.value)}
-            placeholder="Ej. 987654321"
-            autoComplete="tel"
-            className={inputClass}
-          />
-        </div>
+          <div>
+            <label className={labelClass}>
+              {t.documentNumber} *
+            </label>
+            <input
+              required
+              maxLength={20}
+              value={form.document_number}
+              onChange={(e) =>
+                updateField("document_number", e.target.value)
+              }
+              placeholder="Ej. 12345678"
+              className={inputClass}
+            />
+          </div>
 
-        {/* Correo electrónico */}
-        <div>
-          <label className={labelClass}>
-            {t.email}
-          </label>
-          <input
-            type="email"
-            maxLength={150}
-            value={form.email}
-            onChange={(e) => updateField("email", e.target.value)}
-            placeholder="Ej. juan@email.com"
-            autoComplete="email"
-            className={inputClass}
-          />
-        </div>
+          <div>
+            <label className={labelClass}>{t.phone}</label>
+            <input
+              type="tel"
+              maxLength={20}
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+              placeholder="Ej. 987654321"
+              autoComplete="tel"
+              className={inputClass}
+            />
+          </div>
 
-        {/* Dirección */}
-        <div className="md:col-span-2">
-          <label className={labelClass}>
-            {t.address}
-          </label>
-          <input
-            maxLength={250}
-            value={form.address}
-            onChange={(e) => updateField("address", e.target.value)}
-            placeholder="Ej. Av. Los Olivos 123, Lima"
-            autoComplete="street-address"
-            className={inputClass}
-          />
-        </div>
+          <div>
+            <label className={labelClass}>{t.email}</label>
+            <input
+              type="email"
+              maxLength={150}
+              value={form.email}
+              onChange={(e) => updateField("email", e.target.value)}
+              placeholder="Ej. juan@email.com"
+              autoComplete="email"
+              className={inputClass}
+            />
+          </div>
 
-        {/* Límite de crédito */}
-        <div className="md:col-span-2">
-          <label className={labelClass}>
-            {t.creditLimit} (PEN) *
-          </label>
-          <input
-            type="number"
-            required
-            min="0"
-            step="0.01"
-            value={form.credit_limit}
-            onChange={(e) =>
-              updateField("credit_limit", e.target.value)
-            }
-            placeholder="0.00"
-            className={inputClass}
-          />
-          <p className="mt-2 text-xs text-muted">
-            {t.creditLimitHelp}
-          </p>
+          <div className="md:col-span-2">
+            <label className={labelClass}>{t.address}</label>
+            <input
+              maxLength={250}
+              value={form.address}
+              onChange={(e) => updateField("address", e.target.value)}
+              placeholder="Ej. Av. Los Olivos 123, Lima"
+              autoComplete="street-address"
+              className={inputClass}
+            />
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Condiciones financieras */}
+      <section className={sectionClass}>
+        <h3 className={sectionTitleClass}>Condiciones financieras</h3>
+
+        <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
+          <div>
+            <label className={labelClass}>
+              Moneda del crédito *
+            </label>
+            <select
+              value={form.currency}
+              onChange={(e) =>
+                updateField("currency", e.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="PEN">Soles (PEN)</option>
+              <option value="USD">Dólares (USD)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Límite de crédito *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              max="5000"
+              step="0.01"
+              value={form.credit_limit}
+              onChange={(e) =>
+                updateField("credit_limit", e.target.value)
+              }
+              placeholder="500.00"
+              className={inputClass}
+            />
+            <p className="mt-2 text-xs text-muted">
+              El límite máximo permitido es 5,000.
+            </p>
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Tipo de tasa *
+            </label>
+            <select
+              value={form.rate_type}
+              onChange={(e) =>
+                updateField("rate_type", e.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="TNA">TNA (Tasa Nominal Anual)</option>
+              <option value="TEA">TEA (Tasa Efectiva Anual)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Tasa de interés (%) *
+            </label>
+            <input
+              type="number"
+              required
+              min="0.000001"
+              step="0.01"
+              value={String(Number(form.rate_value) * 100)}
+              onChange={(e) => {
+                const value = e.target.value;
+                updateField(
+                  "rate_value",
+                  value === "" ? "" : String(Number(value) / 100)
+                );
+              }}
+              placeholder="24.00"
+              className={inputClass}
+            />
+            <p className="mt-2 text-xs text-muted">
+              Ingresa la tasa en porcentaje. Ejemplo: 24 equivale a 24 %.
+            </p>
+          </div>
+
+          {form.rate_type === "TNA" && (
+            <div>
+              <label className={labelClass}>
+                Capitalización *
+              </label>
+              <select
+                value={form.capitalization_days}
+                onChange={(e) =>
+                  updateField("capitalization_days", e.target.value)
+                }
+                className={inputClass}
+              >
+                <option value="1">Diaria (1 día)</option>
+                <option value="12">Mensual (12 meses)</option>
+                <option value="360">Anual (360 días)</option>
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className={labelClass}>
+              Tasa de interés moratorio diario (%) *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              step="0.01"
+              value={String(Number(form.daily_late_rate) * 100)}
+              onChange={(e) => {
+                const value = e.target.value;
+                updateField(
+                  "daily_late_rate",
+                  value === "" ? "" : String(Number(value) / 100)
+                );
+              }}
+              placeholder="0.10"
+              className={inputClass}
+            />
+            <p className="mt-2 text-xs text-muted">
+              Porcentaje diario aplicado por retraso en el pago.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Plazos y fechas */}
+      <section className={sectionClass}>
+        <h3 className={sectionTitleClass}>Plazos y fechas</h3>
+
+        <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
+          <div>
+            <label className={labelClass}>
+              Plazo máximo de financiamiento *
+            </label>
+            <select
+              value={form.max_financing_months}
+              onChange={(e) =>
+                updateField("max_financing_months", e.target.value)
+              }
+              className={inputClass}
+            >
+              {Array.from({ length: 12 }, (_, index) => (
+                <option key={index + 1} value={index + 1}>
+                  {index + 1} {index === 0 ? "mes" : "meses"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Días de gracia *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              max="30"
+              step="1"
+              value={form.grace_days}
+              onChange={(e) =>
+                updateField("grace_days", e.target.value)
+              }
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Tipo de período de gracia *
+            </label>
+            <select
+              value={form.grace_type}
+              onChange={(e) =>
+                updateField("grace_type", e.target.value)
+              }
+              className={inputClass}
+            >
+              <option value="none">Ninguna</option>
+              <option value="total">Total</option>
+              <option value="partial">Parcial</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Día de corte *
+            </label>
+            <input
+              type="number"
+              required
+              min="1"
+              max="31"
+              step="1"
+              value={form.cutoff_day}
+              onChange={(e) =>
+                updateField("cutoff_day", e.target.value)
+              }
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Día de pago *
+            </label>
+            <input
+              type="number"
+              required
+              min="1"
+              max="31"
+              step="1"
+              value={form.payment_day_of_month}
+              onChange={(e) =>
+                updateField("payment_day_of_month", e.target.value)
+              }
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </section>
 
       {error && (
         <p
