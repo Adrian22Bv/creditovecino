@@ -44,7 +44,7 @@ const routes = [
   "/dashboard",
   "/products",
   "/customers",
-  "#",
+  "/purchases",
   "#",
   "#",
   "#",
