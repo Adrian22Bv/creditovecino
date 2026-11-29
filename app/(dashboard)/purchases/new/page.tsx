@@ -20,11 +20,207 @@ import { useProducts, type Product } from "@/src/modules/products";
 import { useCustomers } from "@/src/modules/customers";
 import { getCurrentUserStore } from "@/src/modules/stores/services/storeContextService";
 import { useI18n } from "@/src/shared/i18n";
-
+import { createPurchase } from "@/src/modules/purchases";
+import type { Customer } from "@/src/modules/customers/types/customer.types";
 interface CartItem {
   product: Product;
   quantity: number;
 }
+
+interface InstallmentPreview {
+  number: number;
+  dueDate: string;
+  initialBalance: number;
+  amortization: number;
+  interest: number;
+  amount: number;
+  endingBalance: number;
+}
+
+interface InstallmentCalculation {
+  tea: number;
+  tem: number;
+  graceInterest: number;
+  initialDebt: number;
+  monthlyPayment: number;
+  totalInterest: number;
+  totalToPay: number;
+  firstDueDate: string;
+  installments: InstallmentPreview[];
+}
+
+const roundMoney = (value: number) =>
+  Math.round((value + Number.EPSILON) * 100) / 100;
+
+const formatDateISO = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const getLastDay = (year: number, month: number) =>
+  new Date(year, month + 1, 0).getDate();
+
+const addMonthsClamped = (date: Date, months: number) => {
+  const target = new Date(
+    date.getFullYear(),
+    date.getMonth() + months,
+    1
+  );
+
+  target.setDate(
+    Math.min(date.getDate(), getLastDay(target.getFullYear(), target.getMonth()))
+  );
+
+  return target;
+};
+
+const getCommercialDays = (start: Date, end: Date) => {
+  return (
+    (end.getFullYear() - start.getFullYear()) * 360 +
+    (end.getMonth() - start.getMonth()) * 30 +
+    (Math.min(end.getDate(), 30) - Math.min(start.getDate(), 30))
+  );
+};
+
+const calculateInstallmentPreview = (
+  customer: Customer,
+  total: number,
+  months: number
+): InstallmentCalculation | null => {
+  if (
+    total <= 0 ||
+    months < 1 ||
+    months > customer.max_financing_months ||
+    customer.rate_value <= 0
+  ) {
+    return null;
+  }
+
+  // Convertir TNA a TEA cuando corresponda.
+  const tea =
+    customer.rate_type === "TEA"
+      ? customer.rate_value
+      : Math.pow(
+          1 + customer.rate_value / (360 / customer.capitalization_days),
+          360 / customer.capitalization_days
+        ) - 1;
+
+  // Convertir TEA a TEM.
+  const tem = Math.pow(1 + tea, 30 / 360) - 1;
+
+  // Fecha local de compra.
+  const purchaseDate = new Date();
+  purchaseDate.setHours(0, 0, 0, 0);
+
+  const paymentDay = customer.payment_day_of_month;
+
+  let firstDueDate: Date;
+
+  if (purchaseDate.getDate() < paymentDay) {
+    firstDueDate = new Date(
+      purchaseDate.getFullYear(),
+      purchaseDate.getMonth(),
+      Math.min(
+        paymentDay,
+        getLastDay(purchaseDate.getFullYear(), purchaseDate.getMonth())
+      )
+    );
+  } else {
+    const nextMonth = new Date(
+      purchaseDate.getFullYear(),
+      purchaseDate.getMonth() + 1,
+      1
+    );
+
+    firstDueDate = new Date(
+      nextMonth.getFullYear(),
+      nextMonth.getMonth(),
+      Math.min(
+        paymentDay,
+        getLastDay(nextMonth.getFullYear(), nextMonth.getMonth())
+      )
+    );
+  }
+
+  const days = getCommercialDays(purchaseDate, firstDueDate);
+
+  if (days <= 0) return null;
+
+  const graceInterest =
+  months === 1
+    ? 0
+    : roundMoney(
+        total * (Math.pow(1 + tea, days / 360) - 1)
+      );
+
+  const initialDebt =
+    customer.grace_type === "total"
+      ? roundMoney(total + graceInterest)
+      : total;
+
+  const monthlyPayment =
+  months === 1
+    ? initialDebt
+    : tem === 0
+      ? roundMoney(initialDebt / months)
+      : roundMoney(
+          (initialDebt * tem) / (1 - Math.pow(1 + tem, -months))
+        );
+
+  let balance = initialDebt;
+  let totalInterest = 0;
+
+  const installments: InstallmentPreview[] = [];
+
+  for (let i = 1; i <= months; i++) {
+    const dueDate = addMonthsClamped(firstDueDate, i - 1);
+
+    const initialBalance = balance;
+    const interest =
+      months === 1 ? 0 : roundMoney(balance * tem);
+
+    const amortization =
+      i === months
+        ? balance
+        : roundMoney(monthlyPayment - interest);
+
+    const amount = roundMoney(interest + amortization);
+    const endingBalance = roundMoney(balance - amortization);
+
+    totalInterest = roundMoney(totalInterest + interest);
+
+    installments.push({
+      number: i,
+      dueDate: formatDateISO(dueDate),
+      initialBalance,
+      amortization,
+      interest,
+      amount,
+      endingBalance: Math.max(endingBalance, 0),
+    });
+
+    balance = Math.max(endingBalance, 0);
+  }
+
+  const totalToPay = roundMoney(
+    installments.reduce((sum, installment) => sum + installment.amount, 0)
+  );
+
+  return {
+    tea,
+    tem,
+    graceInterest,
+    initialDebt,
+    monthlyPayment,
+    totalInterest,
+    totalToPay,
+    firstDueDate: formatDateISO(firstDueDate),
+    installments,
+  };
+};
 
 export default function NewPurchasePage() {
   const router = useRouter();
@@ -40,8 +236,16 @@ export default function NewPurchasePage() {
     "cash" | "credit" | null
   >(null);
 
+  const [creditModality, setCreditModality] = useState<
+    "end_of_month" | "installments" | null
+  >(null);
+
+  const [financingMonths, setFinancingMonths] = useState(1);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const {
     products,
@@ -108,9 +312,7 @@ export default function NewPurchasePage() {
   });
 
   const getProductPrice = (product: Product) => {
-    return purchaseModality === "cash"
-      ? product.cash_price
-      : product.list_price;
+    return product.cash_price;
   };
 
   const currency = selectedCustomer?.currency ?? "PEN";
@@ -125,6 +327,16 @@ export default function NewPurchasePage() {
   const total = cart.reduce((sum, item) => {
     return sum + getProductPrice(item.product) * item.quantity;
   }, 0);
+  const installmentPreview =
+  selectedCustomer &&
+  purchaseModality === "credit" &&
+  creditModality === "installments"
+    ? calculateInstallmentPreview(
+        selectedCustomer,
+        total,
+        financingMonths
+      )
+    : null;
 
   const addProduct = (product: Product) => {
     setCart((currentCart) => {
@@ -168,6 +380,91 @@ export default function NewPurchasePage() {
     if (purchaseModality !== modality) {
       setCart([]);
       setPurchaseModality(modality);
+      setCreditModality(null);
+      setFinancingMonths(1);
+    }
+  };
+
+  const changeCustomer = (customerId: string) => {
+    setSelectedCustomerId(customerId);
+    setCreditModality(null);
+    setFinancingMonths(1);
+  };
+
+  const handleSubmit = async () => {
+    setSaveError("");
+
+    if (!selectedCustomerId) {
+      setSaveError("Selecciona un cliente.");
+      return;
+    }
+
+    if (!purchaseModality) {
+      setSaveError("Selecciona la modalidad de compra.");
+      return;
+    }
+
+    if (cart.length === 0) {
+      setSaveError("Agrega al menos un producto.");
+      return;
+    }
+
+    if (purchaseModality === "credit" && !creditModality) {
+      setSaveError("Selecciona la modalidad de crédito.");
+      return;
+    }
+
+    if (isSaving) return;
+
+    setIsSaving(true);
+
+    try {
+      await createPurchase({
+        customer_id: selectedCustomerId,
+        purchase_date: new Date().toISOString().slice(0, 10),
+        modality: purchaseModality,
+        financing_months:
+          purchaseModality === "credit" && creditModality === "installments"
+            ? financingMonths
+            : null,
+        total,
+        expected_payment_date: null,
+        credit_modality:
+          purchaseModality === "credit" ? creditModality : null,
+        items: cart.map((item) => ({
+          product_id: item.product.id,
+          quantity: item.quantity,
+        })),
+      });
+
+      router.push("/purchases");
+      router.refresh();
+      } catch (error) {
+      console.error("Error al registrar compra:", error);
+
+      if (error && typeof error === "object") {
+        const err = error as {
+          message?: string;
+          code?: string;
+          details?: string;
+          hint?: string;
+        };
+
+        console.error("Mensaje:", err.message);
+        console.error("Código:", err.code);
+        console.error("Detalles:", err.details);
+        console.error("Hint:", err.hint);
+
+        setSaveError(
+          [err.message, err.details, err.hint]
+            .filter(Boolean)
+            .join(" | ") || "No se pudo registrar la compra."
+        );
+      } else {
+        setSaveError("No se pudo registrar la compra.");
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -224,6 +521,7 @@ export default function NewPurchasePage() {
         </div>
       </div>
 
+
       {/* Selección del cliente */}
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <h2 className="font-semibold text-ink">
@@ -245,9 +543,7 @@ export default function NewPurchasePage() {
           <select
             id="customer"
             value={selectedCustomerId}
-            onChange={(event) =>
-              setSelectedCustomerId(event.target.value)
-            }
+            onChange={(event) => changeCustomer(event.target.value)}
             className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-primary"
           >
             <option value="">
@@ -336,6 +632,90 @@ export default function NewPurchasePage() {
           </button>
         </div>
       </section>
+
+      {/* Forma de pago del crédito */}
+      {purchaseModality === "credit" && (
+        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <h2 className="font-semibold text-ink">
+            {t.creditPaymentSection}
+          </h2>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setCreditModality("end_of_month")}
+              aria-pressed={creditModality === "end_of_month"}
+              className={`rounded-xl border p-4 text-left transition ${
+                creditModality === "end_of_month"
+                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                  : "border-line hover:bg-surface-hover"
+              }`}
+            >
+              <p className="font-semibold text-ink">
+                {t.endOfMonth}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {t.endOfMonthDescription}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCreditModality("installments")}
+              aria-pressed={creditModality === "installments"}
+              className={`rounded-xl border p-4 text-left transition ${
+                creditModality === "installments"
+                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                  : "border-line hover:bg-surface-hover"
+              }`}
+            >
+              <p className="font-semibold text-ink">
+                {t.installments}
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {t.installmentsDescription}
+              </p>
+            </button>
+          </div>
+
+          {creditModality === "installments" && selectedCustomer && (
+            <div className="mt-5 max-w-sm">
+              <label
+                htmlFor="financingMonths"
+                className="mb-2 block text-sm font-medium text-ink"
+              >
+                {t.numberOfInstallments}
+              </label>
+
+              <select
+                id="financingMonths"
+                value={financingMonths}
+                onChange={(event) =>
+                  setFinancingMonths(Number(event.target.value))
+                }
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none focus:border-primary"
+              >
+                {Array.from(
+                  {
+                    length: selectedCustomer.max_financing_months,
+                  },
+                  (_, index) => index + 1
+                ).map((months) => (
+                  <option key={months} value={months}>
+                    {months}
+                  </option>
+                ))}
+              </select>
+
+              {selectedCustomer.grace_type === "total" && (
+                <p className="mt-3 text-sm text-muted">
+                  {t.gracePeriodNotice}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Catálogo de productos */}
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
@@ -519,6 +899,168 @@ export default function NewPurchasePage() {
             </div>
           </div>
         )}
+      </section>
+
+      {/* Simulación de cuotas */}
+      {installmentPreview && (
+        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <CreditCard className="size-5 text-primary" />
+            <h2 className="font-semibold text-ink">
+              Simulación de financiamiento
+            </h2>
+          </div>
+
+          <p className="mt-1 text-sm text-muted">
+            Este es el cronograma estimado de pagos para{" "}
+            {selectedCustomer?.full_name}.
+          </p>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl bg-surface-hover p-4">
+              <p className="text-xs text-muted">Capital de compra</p>
+              <p className="mt-1 text-lg font-bold text-ink">
+                {formatCurrency(total)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-surface-hover p-4">
+              <p className="text-xs text-muted">Tasa efectiva anual (TEA)</p>
+              <p className="mt-1 text-lg font-bold text-ink">
+                {(installmentPreview.tea * 100).toFixed(2)}%
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-surface-hover p-4">
+              <p className="text-xs text-muted">
+                Interés del período inicial
+              </p>
+              <p className="mt-1 text-lg font-bold text-ink">
+                {formatCurrency(installmentPreview.graceInterest)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-surface-hover p-4">
+              <p className="text-xs text-muted">Total a pagar</p>
+              <p className="mt-1 text-lg font-bold text-primary">
+                {formatCurrency(
+                  installmentPreview.totalToPay +
+                    (selectedCustomer?.grace_type === "partial"
+                      ? installmentPreview.graceInterest
+                      : 0)
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <h3 className="mb-3 font-semibold text-ink">
+              Cronograma de pagos
+            </h3>
+
+            <div className="overflow-x-auto rounded-xl border border-line">
+              <table className="w-full min-w-[650px] text-sm">
+                <thead className="bg-surface-hover text-muted">
+                  <tr>
+                    <th className="px-4 py-3 text-left">Cuota</th>
+                    <th className="px-4 py-3 text-left">Vencimiento</th>
+                    <th className="px-4 py-3 text-right">Capital</th>
+                    <th className="px-4 py-3 text-right">Interés</th>
+                    <th className="px-4 py-3 text-right">Importe</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {installmentPreview.installments.map((installment) => (
+                    <tr
+                      key={installment.number}
+                      className="border-t border-line"
+                    >
+                      <td className="px-4 py-3 font-medium text-ink">
+                        {installment.number}
+                      </td>
+
+                      <td className="px-4 py-3 text-muted">
+                        {new Date(
+                          `${installment.dueDate}T12:00:00`
+                        ).toLocaleDateString("es-PE")}
+                      </td>
+
+                      <td className="px-4 py-3 text-right text-muted">
+                        {formatCurrency(installment.amortization)}
+                      </td>
+
+                      <td className="px-4 py-3 text-right text-muted">
+                        {formatCurrency(installment.interest)}
+                      </td>
+
+                      <td className="px-4 py-3 text-right font-semibold text-ink">
+                        {formatCurrency(installment.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-line p-4">
+              <p className="text-xs text-muted">Número de cuotas</p>
+              <p className="mt-1 font-semibold text-ink">
+                {installmentPreview.installments.length}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-line p-4">
+              <p className="text-xs text-muted">Intereses de las cuotas</p>
+              <p className="mt-1 font-semibold text-ink">
+                {formatCurrency(installmentPreview.totalInterest)}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-line p-4">
+              <p className="text-xs text-muted">Cuota mensual aproximada</p>
+              <p className="mt-1 font-semibold text-ink">
+                {formatCurrency(installmentPreview.monthlyPayment)}
+              </p>
+            </div>
+          </div>
+
+          {selectedCustomer?.grace_type === "partial" && (
+            <p className="mt-3 text-sm text-muted">
+              El interés del período inicial se registra por separado y no
+              está incluido en las cuotas.
+            </p>
+          )}
+
+          {selectedCustomer?.grace_type === "total" && (
+            <p className="mt-3 text-sm text-muted">
+              El interés del período inicial está incorporado en la deuda
+              financiada.
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Confirmar compra */}
+      <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        {saveError && (
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <p>{saveError}</p>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isSaving || !selectedCustomerId || !purchaseModality || cart.length === 0 || (purchaseModality === "credit" && !creditModality)}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSaving && <LoaderCircle className="size-5 animate-spin" />}
+          {isSaving ? "Registrando compra..." : "Registrar compra"}
+        </button>
       </section>
 
       {/* Información cargada */}

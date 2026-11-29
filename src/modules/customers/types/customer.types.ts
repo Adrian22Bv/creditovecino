@@ -29,6 +29,7 @@ export interface Customer {
 
   // Fechas de crédito
   cutoff_day: number;
+  days_after_cutoff: number;
   payment_day_of_month: number;
 
   created_at: string;
@@ -59,6 +60,7 @@ export interface CreateCustomerDTO {
 
   // Fechas de crédito
   cutoff_day: number;
+  days_after_cutoff: number;
   payment_day_of_month: number;
 }
 

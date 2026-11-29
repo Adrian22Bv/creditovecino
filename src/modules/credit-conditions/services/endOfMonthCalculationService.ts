@@ -7,7 +7,7 @@ export interface EndOfMonthInput {
   tea: number;
   purchaseDate: Date;
   cutoffDay: number;
-  paymentDayOfMonth: number;
+  daysAfterCutoff: number;
 }
 
 export interface EndOfMonthResult {
@@ -35,18 +35,33 @@ export function calculateEndOfMonth(
     tea,
     purchaseDate,
     cutoffDay,
-    paymentDayOfMonth,
+    daysAfterCutoff,
   } = input;
 
   if (
     !Number.isInteger(cutoffDay) ||
     cutoffDay < 1 ||
-    cutoffDay > 31 ||
-    !Number.isInteger(paymentDayOfMonth) ||
-    paymentDayOfMonth < 1 ||
-    paymentDayOfMonth > 31
+    cutoffDay > 31
   ) {
-    throw new Error("Los días de cierre y pago deben estar entre 1 y 31.");
+    throw new Error("El día de corte debe estar entre 1 y 31.");
+  }
+
+  if (
+    !Number.isInteger(daysAfterCutoff) ||
+    daysAfterCutoff < 1 ||
+    daysAfterCutoff > 30
+  ) {
+    throw new Error(
+      "Los días después del corte deben estar entre 1 y 30."
+    );
+  }
+
+  if (!Number.isFinite(capital) || capital < 0) {
+    throw new Error("El capital no puede ser negativo.");
+  }
+
+  if (!Number.isFinite(tea) || tea < 0) {
+    throw new Error("La TEA no puede ser negativa.");
   }
 
   const purchaseYear = purchaseDate.getFullYear();
@@ -68,19 +83,19 @@ export function calculateEndOfMonth(
       ? purchaseMonth
       : purchaseMonth + 1;
 
-  const dueDate = createDateWithClampedDay(
-    purchaseYear,
-    closingMonth + 1,
-    paymentDayOfMonth
+  const closingYear =
+    purchaseYear + Math.floor(closingMonth / 12);
+
+  const normalizedClosingMonth = closingMonth % 12;
+
+  const cutoffDate = createDateWithClampedDay(
+    closingYear,
+    normalizedClosingMonth,
+    cutoffDay
   );
 
-  if (!Number.isFinite(capital) || capital < 0) {
-    throw new Error("El capital no puede ser negativo.");
-  }
-
-  if (!Number.isFinite(tea) || tea < 0) {
-    throw new Error("La TEA no puede ser negativa.");
-  }
+  const dueDate = new Date(cutoffDate);
+  dueDate.setDate(dueDate.getDate() + daysAfterCutoff);
 
   const interestDays = calculateDays360(purchaseDate, dueDate);
 
@@ -94,6 +109,7 @@ export function calculateEndOfMonth(
     dueDate,
     interestDays,
     interest,
-    totalAmount: Math.round((capital + interest + Number.EPSILON) * 100) / 100,
+    totalAmount:
+      Math.round((capital + interest + Number.EPSILON) * 100) / 100,
   };
 }

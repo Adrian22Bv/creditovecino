@@ -7,7 +7,7 @@ describe("calculateEndOfMonth", () => {
     capital: 1000,
     tea: 0.24,
     cutoffDay: 30,
-    paymentDayOfMonth: 5,
+    daysAfterCutoff: 5,
   };
 
   it("calcula el vencimiento antes del cierre", () => {
@@ -34,7 +34,7 @@ describe("calculateEndOfMonth", () => {
       purchaseDate: new Date(2026, 11, 2),
     });
 
-    expect(result.dueDate).toEqual(new Date(2027, 0, 5));
+    expect(result.dueDate).toEqual(new Date(2027, 0, 4));
   });
 
   it("calcula los intereses y el total", () => {
@@ -48,14 +48,25 @@ describe("calculateEndOfMonth", () => {
     expect(result.totalAmount).toBe(1018.09);
   });
 
-  it("ajusta el día de pago al último día del mes", () => {
+  it("suma los días posteriores al corte cuando el mes tiene menos días", () => {
     const result = calculateEndOfMonth({
       ...baseInput,
-      paymentDayOfMonth: 31,
+      cutoffDay: 31,
       purchaseDate: new Date(2026, 0, 15),
     });
 
-    expect(result.dueDate).toEqual(new Date(2026, 1, 28));
+    // Enero termina el día 31; cinco días después es el 5 de febrero.
+    expect(result.dueDate).toEqual(new Date(2026, 1, 5));
+  });
+
+  it("considera el cambio de año al sumar los días posteriores al corte", () => {
+    const result = calculateEndOfMonth({
+      ...baseInput,
+      cutoffDay: 31,
+      purchaseDate: new Date(2026, 11, 15),
+    });
+
+    expect(result.dueDate).toEqual(new Date(2027, 0, 5));
   });
 
   it("rechaza días de cierre inválidos", () => {
@@ -63,6 +74,16 @@ describe("calculateEndOfMonth", () => {
       calculateEndOfMonth({
         ...baseInput,
         cutoffDay: 0,
+        purchaseDate: new Date(2026, 10, 20),
+      })
+    ).toThrow();
+  });
+
+  it("rechaza días posteriores al corte inválidos", () => {
+    expect(() =>
+      calculateEndOfMonth({
+        ...baseInput,
+        daysAfterCutoff: 31,
         purchaseDate: new Date(2026, 10, 20),
       })
     ).toThrow();

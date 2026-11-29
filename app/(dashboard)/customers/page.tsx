@@ -256,8 +256,8 @@ function CustomerDetailsModal({
               value={`Día ${customer.cutoff_day}`}
             />
             <Detail
-              label="Día de pago"
-              value={`Día ${customer.payment_day_of_month}`}
+              label="Días después del corte"
+              value={`${customer.days_after_cutoff} días`}
             />
             <Detail
               label="Fecha de registro"

@@ -37,7 +37,7 @@ interface CustomerFormData {
   daily_late_rate: string;
   max_financing_months: string;
   cutoff_day: string;
-  payment_day_of_month: string;
+  days_after_cutoff: string;
 }
 
 const INITIAL_FORM: CustomerFormData = {
@@ -57,7 +57,7 @@ const INITIAL_FORM: CustomerFormData = {
   daily_late_rate: "0.001",
   max_financing_months: "12",
   cutoff_day: "30",
-  payment_day_of_month: "5",
+  days_after_cutoff: "5",
 };
 
 export default function CustomerForm({
@@ -94,8 +94,8 @@ export default function CustomerForm({
           customer.max_financing_months ?? 12
         ),
         cutoff_day: String(customer.cutoff_day ?? 30),
-        payment_day_of_month: String(
-          customer.payment_day_of_month ?? 5
+        days_after_cutoff: String(
+          customer.days_after_cutoff ?? 5
         ),
       });
     } else {
@@ -125,7 +125,7 @@ export default function CustomerForm({
     const dailyLateRate = Number(form.daily_late_rate);
     const maxFinancingMonths = Number(form.max_financing_months);
     const cutoffDay = Number(form.cutoff_day);
-    const paymentDay = Number(form.payment_day_of_month);
+    const daysAfterCutoff = Number(form.days_after_cutoff);
 
     if (
       !Number.isFinite(creditLimit) ||
@@ -182,11 +182,11 @@ export default function CustomerForm({
     }
 
     if (
-      !Number.isInteger(paymentDay) ||
-      paymentDay < 1 ||
-      paymentDay > 31
+      !Number.isInteger(daysAfterCutoff) ||
+      daysAfterCutoff < 1 ||
+      daysAfterCutoff > 30
     ) {
-      setError("El día de pago debe estar entre 1 y 31.");
+      setError("Los días después del corte deben estar entre 1 y 30.");
       return;
     }
 
@@ -207,7 +207,7 @@ export default function CustomerForm({
       daily_late_rate: dailyLateRate,
       max_financing_months: maxFinancingMonths,
       cutoff_day: cutoffDay,
-      payment_day_of_month: paymentDay,
+      days_after_cutoff: daysAfterCutoff,
     };
 
     try {
@@ -543,17 +543,17 @@ export default function CustomerForm({
 
           <div>
             <label className={labelClass}>
-              Día de pago *
+              Días después del corte *
             </label>
             <input
               type="number"
               required
               min="1"
-              max="31"
+              max="30"
               step="1"
-              value={form.payment_day_of_month}
+              value={form.days_after_cutoff}
               onChange={(e) =>
-                updateField("payment_day_of_month", e.target.value)
+                updateField("days_after_cutoff", e.target.value)
               }
               className={inputClass}
             />

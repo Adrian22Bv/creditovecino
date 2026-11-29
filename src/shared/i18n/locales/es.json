@@ -599,5 +599,46 @@
     "errors": {
       "PURCHASES_LOAD_FAILED": "No se pudieron cargar las compras."
     }
+  },
+  "paymentLists": {
+    "title": "Pagos y cobranzas",
+    "description": "Gestiona las listas de cobranza y los pagos de tus clientes.",
+    "customer": "Cliente",
+    "cutoffDate": "Fecha de corte",
+    "paymentDate": "Fecha de pago",
+    "installments": "Cuotas",
+    "capital": "Capital",
+    "interest": "Interés",
+    "total": "Total",
+    "status": "Estado",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "loading": "Cargando listas de cobranza...",
+    "emptyTitle": "No hay listas de cobranza",
+    "emptyDescription": "Todavía no hay listas de cobranza para mostrar.",
+    "customerUnavailable": "Cliente no disponible",
+    "loadError": "No se pudieron cargar las listas de cobranza.",
+    "storeLoadError": "No se pudo cargar la información de la tienda.",
+    "retry": "Reintentar",
+    "totalLists": "Listas de cobranza",
+    "listsFound": "listas encontradas",
+    "lateFee": "Mora"
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Administra la información y los datos de tu negocio.",
+    "storeInformation": "Información de la tienda",
+    "storeDescription": "Administra los datos de tu negocio.",
+    "name": "Nombre de la tienda",
+    "ruc": "RUC",
+    "type": "Tipo de negocio",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "save": "Guardar cambios",
+    "saving": "Guardando...",
+    "loading": "Cargando configuración...",
+    "success": "Los datos de tu tienda se actualizaron correctamente.",
+    "loadError": "No se pudo cargar la información de tu tienda.",
+    "saveError": "No se pudieron guardar los cambios."
   }
 }

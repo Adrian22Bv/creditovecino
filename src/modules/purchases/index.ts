@@ -1,7 +1,11 @@
 
 export * from "./types/purchase.types";
 
-export { getPurchasesData } from "./services/purchaseService";
+export {
+  getPurchasesData,
+  createPurchase,
+  getPurchaseById,
+} from "./services/purchaseService";
 
 export { usePurchases } from "./hooks/usePurchases";
 

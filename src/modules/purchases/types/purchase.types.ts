@@ -9,6 +9,8 @@ export type PurchaseStatus =
   | "overdue"
   | "cancelled";
 
+export type CreditModality = "end_of_month" | "installments";
+
 export interface PurchaseCustomer {
   full_name: string;
   document_number: string;
@@ -30,7 +32,7 @@ export interface Purchase {
   total: number;
   expected_payment_date: string | null;
   status: PurchaseStatus;
-  credit_modality: string | null;
+  credit_modality: CreditModality | null;
   created_at: string;
   updated_at: string;
   customer?: PurchaseCustomer;
@@ -53,12 +55,10 @@ export interface CreatePurchaseDTO {
   total: number;
   expected_payment_date?: string | null;
   status?: PurchaseStatus;
-  credit_modality?: string | null;
+  credit_modality?: CreditModality | null;
   items: {
     product_id: string;
     quantity: number;
-    unit_price: number;
-    subtotal: number;
   }[];
 }
 
@@ -73,4 +73,31 @@ export interface PurchasesData {
   totalPurchases: number;
   cashPurchases: number;
   creditPurchases: number;
+}
+
+export interface PurchaseInstallment {
+  id: string;
+  purchase_id: string;
+  installment_number: number;
+  initial_balance: number;
+  amortization: number;
+  installment_amount: number;
+  interest: number;
+  due_date: string;
+  ending_balance: number;
+  created_at: string;
+}
+
+export interface PurchaseProductDetail extends PurchaseDetail {
+  product: Product;
+}
+
+export interface PurchaseWithDetails extends Purchase {
+  customer: PurchaseCustomer & {
+    phone?: string | null;
+    email?: string | null;
+    address?: string | null;
+  };
+  items: PurchaseProductDetail[];
+  installments: PurchaseInstallment[];
 }

@@ -28,6 +28,7 @@ const CUSTOMER_SELECT = `
   daily_late_rate,
   max_financing_months,
   cutoff_day,
+  days_after_cutoff,
   payment_day_of_month,
   created_at,
   updated_at

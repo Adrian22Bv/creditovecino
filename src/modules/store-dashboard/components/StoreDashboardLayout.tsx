@@ -45,10 +45,10 @@ const routes = [
   "/products",
   "/customers",
   "/purchases",
-  "#",
-  "#",
-  "#",
-  "#",
+  "/credits",
+  "/payments",
+  "/reports/account-statement",
+  "/settings",
 ];
 
 interface StoreDashboardLayoutProps {

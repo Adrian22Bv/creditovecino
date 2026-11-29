@@ -599,5 +599,46 @@
     "errors": {
       "PURCHASES_LOAD_FAILED": "Could not load purchases."
     }
+  },
+  "paymentLists": {
+    "title": "Payments and collections",
+    "description": "Manage collection lists and customer payments.",
+    "customer": "Customer",
+    "cutoffDate": "Cutoff date",
+    "paymentDate": "Payment date",
+    "installments": "Installments",
+    "capital": "Principal",
+    "interest": "Interest",
+    "total": "Total",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "loading": "Loading collection lists...",
+    "emptyTitle": "No collection lists",
+    "emptyDescription": "There are no collection lists to display yet.",
+    "customerUnavailable": "Customer unavailable",
+    "loadError": "Could not load collection lists.",
+    "storeLoadError": "Could not load store information.",
+    "retry": "Retry",
+    "totalLists": "Collection lists",
+    "listsFound": "lists found",
+    "lateFee": "Late fee"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your business information and details.",
+    "storeInformation": "Store information",
+    "storeDescription": "Manage your business details.",
+    "name": "Store name",
+    "ruc": "Tax ID (RUC)",
+    "type": "Business type",
+    "phone": "Phone",
+    "address": "Address",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "loading": "Loading settings...",
+    "success": "Your store information was updated successfully.",
+    "loadError": "Could not load your store information.",
+    "saveError": "Could not save the changes."
   }
 }

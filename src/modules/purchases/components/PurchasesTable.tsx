@@ -1,5 +1,7 @@
+
 "use client";
 
+import Link from "next/link";
 import { Eye, ShoppingBag } from "lucide-react";
 import { useI18n } from "@/src/shared/i18n";
 import type { Purchase } from "../types/purchase.types";
@@ -140,15 +142,14 @@ export default function PurchasesTable({
               </td>
 
               <td className="px-5 py-4 text-right">
-                <button
-                  type="button"
+                <Link
+                  href={`/purchases/${purchase.id}`}
                   title={t.viewPurchase}
-                  disabled
-                  className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs font-medium text-muted opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink transition hover:bg-field"
                 >
                   <Eye className="size-4" />
                   {t.view}
-                </button>
+                </Link>
               </td>
             </tr>
           ))}

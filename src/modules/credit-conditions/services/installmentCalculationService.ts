@@ -1,6 +1,10 @@
 
 import { addMonths, calculateDays360 } from "../utils/dateUtils";
-import { calculateTEA, calculateTEM, type RateType } from "../utils/interestUtils";
+import {
+  calculateTEA,
+  calculateTEM,
+  type RateType,
+} from "../utils/interestUtils";
 
 export interface InstallmentCalculationInput {
   capital: number;
@@ -10,7 +14,7 @@ export interface InstallmentCalculationInput {
   months: number;
   purchaseDate: Date;
   firstDueDate: Date;
-  graceType: "none" | "total";
+  graceType: "none" | "total" | "partial";
 }
 
 export interface Installment {
@@ -52,30 +56,52 @@ export function calculateInstallmentSchedule(
   } = input;
 
   if (!Number.isFinite(capital) || capital <= 0) {
-    throw new Error("El capital debe ser mayor que cero.");
+    throw new Error("El capital debe ser mayor a cero.");
   }
 
   if (!Number.isInteger(months) || months < 1 || months > 12) {
     throw new Error("El plazo debe estar entre 1 y 12 meses.");
   }
 
+  if (
+    !(purchaseDate instanceof Date) ||
+    Number.isNaN(purchaseDate.getTime()) ||
+    !(firstDueDate instanceof Date) ||
+    Number.isNaN(firstDueDate.getTime())
+  ) {
+    throw new Error("Las fechas proporcionadas no son válidas.");
+  }
+
   if (firstDueDate <= purchaseDate) {
     throw new Error("El primer vencimiento debe ser posterior a la compra.");
+  }
+
+  if (!["none", "total", "partial"].includes(graceType)) {
+    throw new Error("El tipo de gracia no es válido.");
   }
 
   const tea = calculateTEA(rateType, rateValue, capitalizationDays);
   const tem = calculateTEM(tea);
 
   const graceDays =
+    graceType === "none"
+      ? 0
+      : calculateDays360(purchaseDate, firstDueDate);
+
+  const calculatedGraceDebt =
+    capital * Math.pow(1 + tea, graceDays / 360);
+
+  const graceInterest =
+    graceType === "none"
+      ? 0
+      : roundMoney(calculatedGraceDebt - capital);
+
+  // La gracia total capitaliza intereses.
+  // La gracia parcial mantiene el capital original.
+  const initialDebt =
     graceType === "total"
-      ? calculateDays360(purchaseDate, firstDueDate)
-      : 0;
-
-  const initialDebt = roundMoney(
-    capital * Math.pow(1 + tea, graceDays / 360)
-  );
-
-  const graceInterest = roundMoney(initialDebt - capital);
+      ? roundMoney(calculatedGraceDebt)
+      : roundMoney(capital);
 
   const monthlyPayment =
     tem === 0
@@ -119,8 +145,17 @@ export function calculateInstallmentSchedule(
     });
   }
 
+  const installmentsTotal = roundMoney(
+    installments.reduce(
+      (sum, installment) => sum + installment.installmentAmount,
+      0
+    )
+  );
+
+  // En gracia parcial, el interés se paga por separado.
+  // En gracia total ya está incorporado en las cuotas.
   const totalAmount = roundMoney(
-    installments.reduce((sum, item) => sum + item.installmentAmount, 0)
+    installmentsTotal + (graceType === "partial" ? graceInterest : 0)
   );
 
   return {

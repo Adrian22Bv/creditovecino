@@ -35,9 +35,15 @@ describe("calculateInstallmentSchedule", () => {
   it("genera vencimientos mensuales", () => {
     const result = calculateInstallmentSchedule(baseInput);
 
-    expect(result.installments[0].dueDate).toEqual(new Date(2026, 11, 5));
-    expect(result.installments[1].dueDate).toEqual(new Date(2027, 0, 5));
-    expect(result.installments[2].dueDate).toEqual(new Date(2027, 1, 5));
+    expect(result.installments[0].dueDate).toEqual(
+      new Date(2026, 11, 5)
+    );
+    expect(result.installments[1].dueDate).toEqual(
+      new Date(2027, 0, 5)
+    );
+    expect(result.installments[2].dueDate).toEqual(
+      new Date(2027, 1, 5)
+    );
   });
 
   it("calcula el interés de gracia total", () => {
@@ -48,6 +54,36 @@ describe("calculateInstallmentSchedule", () => {
 
     expect(result.graceDays).toBe(11);
     expect(result.graceInterest).toBeGreaterThan(0);
+    expect(result.initialDebt).toBeGreaterThan(50);
+  });
+
+  it("calcula la gracia parcial sin capitalizar los intereses", () => {
+    const result = calculateInstallmentSchedule({
+      ...baseInput,
+      graceType: "partial",
+    });
+
+    expect(result.graceDays).toBe(11);
+    expect(result.graceInterest).toBeGreaterThan(0);
+    expect(result.initialDebt).toBe(50);
+
+    const installmentsTotal = result.installments.reduce(
+      (sum, item) => sum + item.installmentAmount,
+      0
+    );
+
+    expect(result.totalAmount).toBeCloseTo(
+      installmentsTotal + result.graceInterest,
+      2
+    );
+  });
+
+  it("no calcula intereses de gracia cuando el tipo es none", () => {
+    const result = calculateInstallmentSchedule(baseInput);
+
+    expect(result.graceDays).toBe(0);
+    expect(result.graceInterest).toBe(0);
+    expect(result.initialDebt).toBe(50);
   });
 
   it("rechaza plazos superiores a 12 meses", () => {
@@ -67,22 +103,4 @@ describe("calculateInstallmentSchedule", () => {
       })
     ).toThrow();
   });
-});
-it("muestra el cronograma calculado para compararlo con Supabase", () => {
-  const result = calculateInstallmentSchedule({
-    capital: 50,
-    rateType: "TNA",
-    rateValue: 0.24,
-    capitalizationDays: 12,
-    months: 3,
-    purchaseDate: new Date(2026, 10, 24),
-    firstDueDate: new Date(2026, 11, 5),
-    graceType: "none",
-  });
-
-  console.log("TEA:", result.tea);
-  console.log("TEM:", result.tem);
-  console.table(result.installments);
-  console.log("Intereses:", result.totalInterest);
-  console.log("Total:", result.totalAmount);
 });
