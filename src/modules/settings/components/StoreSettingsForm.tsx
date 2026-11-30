@@ -15,6 +15,7 @@ export default function StoreSettingsForm() {
   const t = translations.settings;
 
   const [store, setStore] = useState<StoreSettings | null>(null);
+
   const [form, setForm] = useState({
     name: "",
     ruc: "",
@@ -22,15 +23,21 @@ export default function StoreSettingsForm() {
     phone: "",
     address: "",
   });
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadSettings() {
       try {
         const data = await getStoreSettings();
+
+        if (!isMounted) return;
+
         setStore(data);
         setForm({
           name: data.name,
@@ -40,21 +47,38 @@ export default function StoreSettingsForm() {
           address: data.address ?? "",
         });
       } catch {
-        setError(t.loadError);
+        if (isMounted) {
+          setError(t.loadError);
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     }
 
     void loadSettings();
+
+    return () => {
+      isMounted = false;
+    };
   }, [t.loadError]);
 
-  const handleChange = (field: keyof typeof form, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }));
+  const handleChange = (
+    field: keyof typeof form,
+    value: string
+  ) => {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
+
     if (!store) return;
 
     setIsSaving(true);
@@ -62,21 +86,57 @@ export default function StoreSettingsForm() {
     setError("");
 
     try {
-      await updateStoreSettings(store.id, form);
+      const updatedSettings = {
+        name: form.name.trim(),
+        ruc: form.ruc.trim(),
+        type: form.type.trim(),
+        phone: form.phone.trim() || null,
+        address: form.address.trim() || null,
+      };
+
+      await updateStoreSettings(store.id, updatedSettings);
+
+      setStore((current) =>
+        current
+          ? {
+              ...current,
+              ...updatedSettings,
+            }
+          : current
+      );
+
+      window.dispatchEvent(
+        new CustomEvent("store-updated", {
+          detail: {
+            name: updatedSettings.name,
+          },
+        })
+      );
+
       setMessage(t.success);
-    } catch {
-      setError(t.saveError);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t.saveError
+      );
     } finally {
       setIsSaving(false);
     }
   };
 
   if (isLoading) {
-    return <p className="text-sm text-muted">{t.loading}</p>;
+    return (
+      <p className="text-sm text-muted">
+        {t.loading}
+      </p>
+    );
   }
 
   if (!store) {
-    return <p className="text-sm text-danger">{error || t.loadError}</p>;
+    return (
+      <p className="text-sm text-danger">
+        {error || t.loadError}
+      </p>
+    );
   }
 
   const inputClass =
@@ -91,26 +151,37 @@ export default function StoreSettingsForm() {
         <div className="grid size-11 place-items-center rounded-xl bg-canvas text-primary-dark">
           <Store className="size-5" />
         </div>
+
         <div>
-          <h2 className="font-semibold text-ink">{t.storeInformation}</h2>
-          <p className="text-sm text-muted">{t.storeDescription}</p>
+          <h2 className="font-semibold text-ink">
+            {t.storeInformation}
+          </h2>
+          <p className="text-sm text-muted">
+            {t.storeDescription}
+          </p>
         </div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="space-y-2">
-          <span className="text-sm font-medium">{t.name}</span>
+          <span className="text-sm font-medium">
+            {t.name}
+          </span>
           <input
             required
             maxLength={100}
             className={inputClass}
             value={form.name}
-            onChange={(e) => handleChange("name", e.target.value)}
+            onChange={(e) =>
+              handleChange("name", e.target.value)
+            }
           />
         </label>
 
         <label className="space-y-2">
-          <span className="text-sm font-medium">{t.ruc}</span>
+          <span className="text-sm font-medium">
+            {t.ruc}
+          </span>
           <input
             required
             maxLength={11}
@@ -119,39 +190,53 @@ export default function StoreSettingsForm() {
             title="El RUC debe tener 11 dígitos."
             className={inputClass}
             value={form.ruc}
-            onChange={(e) => handleChange("ruc", e.target.value)}
+            onChange={(e) =>
+              handleChange("ruc", e.target.value)
+            }
           />
         </label>
 
         <label className="space-y-2">
-          <span className="text-sm font-medium">{t.type}</span>
+          <span className="text-sm font-medium">
+            {t.type}
+          </span>
           <input
             required
             maxLength={80}
             className={inputClass}
             value={form.type}
-            onChange={(e) => handleChange("type", e.target.value)}
+            onChange={(e) =>
+              handleChange("type", e.target.value)
+            }
           />
         </label>
 
         <label className="space-y-2">
-          <span className="text-sm font-medium">{t.phone}</span>
+          <span className="text-sm font-medium">
+            {t.phone}
+          </span>
           <input
             type="tel"
             maxLength={20}
             className={inputClass}
             value={form.phone}
-            onChange={(e) => handleChange("phone", e.target.value)}
+            onChange={(e) =>
+              handleChange("phone", e.target.value)
+            }
           />
         </label>
 
         <label className="space-y-2 sm:col-span-2">
-          <span className="text-sm font-medium">{t.address}</span>
+          <span className="text-sm font-medium">
+            {t.address}
+          </span>
           <input
             maxLength={200}
             className={inputClass}
             value={form.address}
-            onChange={(e) => handleChange("address", e.target.value)}
+            onChange={(e) =>
+              handleChange("address", e.target.value)
+            }
           />
         </label>
       </div>

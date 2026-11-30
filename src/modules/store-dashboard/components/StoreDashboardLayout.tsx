@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -103,7 +102,7 @@ export default function StoreDashboardLayout({
         ) {
           throw new Error("PROFILE_NOT_FOUND");
         }
-        
+
         if (profileResult.data.must_change_password) {
           router.replace("/change-password");
           return;
@@ -134,6 +133,29 @@ export default function StoreDashboardLayout({
       isMounted = false;
     };
   }, [router]);
+
+  useEffect(() => {
+    const handleStoreUpdated = (event: Event) => {
+      const customEvent = event as CustomEvent<{ name: string }>;
+
+      if (!customEvent.detail?.name) return;
+
+      setStoreInfo((current) =>
+        current
+          ? {
+              ...current,
+              name: customEvent.detail.name,
+            }
+          : current
+      );
+    };
+
+    window.addEventListener("store-updated", handleStoreUpdated);
+
+    return () => {
+      window.removeEventListener("store-updated", handleStoreUpdated);
+    };
+  }, []);
 
   const handleSignOut = async () => {
     try {
@@ -262,6 +284,7 @@ export default function StoreDashboardLayout({
             </span>
           </Link>
 
+          {/* Información de la tienda */}
           <div className="mx-3 mb-4 rounded-xl border border-line bg-field/70 p-3">
             <p className="text-xs text-muted">{t.title}</p>
             <p className="mt-1 truncate text-sm font-semibold">
@@ -273,7 +296,7 @@ export default function StoreDashboardLayout({
             {renderNavigation()}
           </nav>
 
-          {/* Administrator information */}
+          {/* Información del administrador */}
           <div className="border-t border-line p-4">
             <div className="mb-3 flex items-center gap-3">
               <div className="grid size-9 shrink-0 place-items-center rounded-full bg-canvas text-primary-dark">
@@ -282,10 +305,10 @@ export default function StoreDashboardLayout({
 
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">
-                  {storeInfo.administratorName}
-                </p>
-                <p className="text-xs text-muted">
                   {t.administrator}
+                </p>
+                <p className="truncate text-xs text-muted">
+                  {storeInfo.name}
                 </p>
               </div>
             </div>

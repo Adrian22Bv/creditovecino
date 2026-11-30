@@ -36,7 +36,7 @@ export async function updateStoreSettings(
 ): Promise<void> {
   const supabase = createClient();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("stores")
     .update({
       name: settings.name.trim(),
@@ -45,9 +45,20 @@ export async function updateStoreSettings(
       phone: settings.phone?.trim() || null,
       address: settings.address?.trim() || null,
     })
-    .eq("id", storeId);
+    .eq("id", storeId)
+    .select("id, name, ruc, type, phone, address")
+    .maybeSingle();
 
   if (error) {
+    console.error("[STORE SETTINGS] Error de Supabase:", error);
     throw new Error(error.message);
   }
+
+  if (!data) {
+    throw new Error(
+      "La actualización no modificó ninguna tienda. Verifica los permisos RLS y el ID de la tienda."
+    );
+  }
+
+  console.log("[STORE SETTINGS] Tienda actualizada:", data);
 }

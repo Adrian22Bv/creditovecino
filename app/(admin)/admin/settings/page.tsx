@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useI18n } from "@/src/shared/i18n";
+
 import {
   getAdminProfile,
   updateAdminProfile,
@@ -40,9 +42,7 @@ export default function AdminSettingsPage() {
         setFullName(data.full_name);
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : t.loadProfileError
+          err instanceof Error ? err.message : t.loadProfileError
         );
       } finally {
         setIsLoading(false);
@@ -68,15 +68,18 @@ export default function AdminSettingsPage() {
 
     try {
       await updateAdminProfile(fullName);
+
       setProfile((current) =>
-        current ? { ...current, full_name: fullName.trim() } : current
+        current
+          ? { ...current, full_name: fullName.trim() }
+          : current
       );
+
+      setFullName(fullName.trim());
       setMessage(t.profileUpdated);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : t.updateProfileError
+        err instanceof Error ? err.message : t.updateProfileError
       );
     } finally {
       setIsSavingProfile(false);
@@ -109,9 +112,7 @@ export default function AdminSettingsPage() {
       setMessage(t.passwordUpdated);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : t.updatePasswordError
+        err instanceof Error ? err.message : t.updatePasswordError
       );
     } finally {
       setIsSavingPassword(false);
@@ -123,9 +124,7 @@ export default function AdminSettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 text-sm text-gray-500">
-        {t.loading}
-      </div>
+      <div className="p-6 text-sm text-gray-500">{t.loading}</div>
     );
   }
 
@@ -143,13 +142,12 @@ export default function AdminSettingsPage() {
         <h1 className="text-2xl font-bold text-gray-900">
           {t.title}
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {t.subtitle}
-        </p>
+        <p className="mt-1 text-sm text-gray-500">{t.subtitle}</p>
       </div>
 
       {(message || error) && (
         <div
+          role="alert"
           className={`rounded-lg p-4 text-sm ${
             error
               ? "bg-red-50 text-red-700"
@@ -210,18 +208,7 @@ export default function AdminSettingsPage() {
             <input
               value={t.generalAdmin}
               readOnly
-              className={`${inputClass} bg-gray-50 text-gray-500`}
-            />
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-sm font-medium text-gray-700">
-              {t.accountStatus}
-            </span>
-            <input
-              value={profile.is_active ? t.active : t.inactive}
-              readOnly
-              className={`${inputClass} bg-gray-50 text-gray-500`}
+              className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
             />
           </label>
         </div>
@@ -229,7 +216,7 @@ export default function AdminSettingsPage() {
         <div className="mt-6 flex justify-end">
           <button
             type="submit"
-            disabled={isSavingProfile}
+            disabled={isSavingProfile || !fullName.trim()}
             className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
             <Save size={16} />
@@ -299,9 +286,7 @@ export default function AdminSettingsPage() {
             className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
             <LockKeyhole size={16} />
-            {isSavingPassword
-              ? t.updating
-              : t.changePassword}
+            {isSavingPassword ? t.updating : t.changePassword}
           </button>
         </div>
       </form>

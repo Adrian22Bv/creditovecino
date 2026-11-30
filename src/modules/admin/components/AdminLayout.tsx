@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -7,7 +8,6 @@ import {
   LayoutDashboard,
   Store,
   Package,
-  Users,
   ShoppingCart,
   Wallet,
   ChartNoAxesCombined,
@@ -15,15 +15,16 @@ import {
   LogOut,
   Menu,
   X,
+  Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getAdminProfile } from "@/src/modules/admin/services/adminSettingsService";
 import { useI18n } from "@/src/shared/i18n";
 
 const icons = [
   LayoutDashboard,
   Store,
   Package,
-  Users,
   ShoppingCart,
   Wallet,
   ChartNoAxesCombined,
@@ -34,7 +35,6 @@ const routes = [
   "/admin/dashboard",
   "/admin/stores",
   "/admin/products",
-  "/admin/customers",
   "/admin/purchases",
   "/admin/payments",
   "/admin/reports",
@@ -51,6 +51,29 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [adminName, setAdminName] = useState("CréditoVecino");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadAdminProfile() {
+      try {
+        const profile = await getAdminProfile();
+
+        if (isMounted) {
+          setAdminName(profile.full_name);
+        }
+      } catch (error) {
+        console.error("Error al cargar el perfil del administrador:", error);
+      }
+    }
+
+    void loadAdminProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname]);
 
   const handleSignOut = async () => {
     const { signOut } = await import(
@@ -118,25 +141,22 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           </Link>
 
           <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-            {t.navigation.map((label, index) => {
+            {t.navigation.slice(0, routes.length).map((label, index) => {
               const Icon = icons[index];
               const route = routes[index];
               const active = isActive(route);
-              const disabled = route === "#";
 
               return (
                 <Link
-                  key={label}
+                  key={route}
                   href={route}
                   onClick={() => setMobileMenuOpen(false)}
-                  aria-disabled={disabled}
                   aria-current={active ? "page" : undefined}
-                  tabIndex={disabled ? -1 : undefined}
                   className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                     active
                       ? "bg-canvas text-primary-dark"
                       : "text-muted hover:bg-field hover:text-ink"
-                  } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+                  }`}
                 >
                   <Icon className="size-[18px] shrink-0" />
                   <span>{label}</span>
@@ -157,8 +177,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   {t.administrator}
                 </p>
 
-                <p className="text-xs text-muted">
-                  CréditoVecino
+                <p className="truncate text-xs text-muted" title={adminName}>
+                  {adminName}
                 </p>
               </div>
             </div>
@@ -182,22 +202,20 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Mobile bottom navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface py-2 lg:hidden">
-        {[0, 1, 3, 7].map((index) => {
+        {[0, 1, 3, 6].map((index) => {
           const Icon = icons[index];
           const route = routes[index];
           const active = isActive(route);
-          const disabled = route === "#";
 
           return (
             <Link
-              key={index}
+              key={route}
               href={route}
               onClick={() => setMobileMenuOpen(false)}
-              aria-disabled={disabled}
-              tabIndex={disabled ? -1 : undefined}
+              aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-1 text-[10px] ${
                 active ? "text-primary-dark" : "text-muted"
-              } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+              }`}
             >
               <Icon className="size-5" />
               <span>{t.navigation[index]}</span>

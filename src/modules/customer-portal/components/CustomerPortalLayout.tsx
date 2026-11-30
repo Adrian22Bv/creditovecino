@@ -268,11 +268,10 @@ export default function CustomerPortalLayout({
 
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">
-                  {customer.full_name}
-                </p>
-
-                <p className="text-xs text-muted">
                   {t.customer}
+                </p>
+                <p className="truncate text-xs text-muted">
+                  {customer.full_name}
                 </p>
               </div>
             </div>

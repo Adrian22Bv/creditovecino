@@ -2,13 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  UserRound,
-  Mail,
-  Phone,
-  MapPin,
-  CreditCard,
-  FileText,
-  CalendarDays,
   ShieldCheck,
   RefreshCw,
 } from "lucide-react";
@@ -37,26 +30,21 @@ function formatDate(date: string, locale: string) {
 function ProfileField({
   label,
   value,
-  icon: Icon,
   notRegistered,
 }: {
   label: string;
   value: string | null;
-  icon: React.ElementType;
   notRegistered: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-slate-100 p-4">
-      <div className="rounded-lg bg-slate-50 p-2">
-        <Icon size={18} className="text-slate-500" />
-      </div>
+    <div className="min-w-0 border-b border-slate-100 py-4">
+      <p className="text-xs font-medium text-slate-500">
+        {label}
+      </p>
 
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-          {value || notRegistered}
-        </p>
-      </div>
+      <p className="mt-1 break-words text-sm font-medium text-slate-900">
+        {value || notRegistered}
+      </p>
     </div>
   );
 }
@@ -64,8 +52,13 @@ function ProfileField({
 export default function CustomerProfilePage() {
   const { translations, language } = useI18n();
   const t = translations.customerProfile;
+
   const locale =
-    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
+    language === "pt"
+      ? "pt-BR"
+      : language === "en"
+        ? "en-US"
+        : "es-PE";
 
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,8 +85,8 @@ export default function CustomerProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-slate-400">
-        <RefreshCw size={26} className="animate-spin" />
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-slate-500">
+        <RefreshCw size={21} className="animate-spin text-blue-700" />
         <p className="text-sm">{t.loading}</p>
       </div>
     );
@@ -101,13 +94,15 @@ export default function CustomerProfilePage() {
 
   if (error || !profile) {
     return (
-      <div className="rounded-xl border border-red-100 bg-white p-8 text-center">
+      <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
         <p className="text-sm text-red-600">
           {error || t.profileNotFound}
         </p>
+
         <button
+          type="button"
           onClick={() => void loadProfile()}
-          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+          className="mt-4 rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800"
         >
           {t.retry}
         </button>
@@ -118,136 +113,138 @@ export default function CustomerProfilePage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-7">
       {/* Encabezado */}
-      <div>
-        <p className="text-sm font-medium text-blue-500">
+      <header className="border-b border-slate-200 pb-5">
+        <p className="text-sm font-medium text-blue-700">
           {t.portalLabel}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">
+
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
           {t.title}
         </h1>
+
         <p className="mt-1 text-sm text-slate-500">
           {t.description}
         </p>
-      </div>
+      </header>
 
-      {/* Tarjeta principal */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-7">
-          <div className="flex items-center gap-4">
-            <div className="rounded-full bg-white/20 p-4">
-              <UserRound size={30} className="text-white" />
-            </div>
+      {/* Información personal */}
+      <section className="rounded-lg border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 px-6 py-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-blue-700">
+            {t.customerLabel}
+          </p>
 
-            <div>
-              <h2 className="text-xl font-bold text-white">
-                {profile.full_name}
-              </h2>
-              <p className="mt-1 text-sm text-blue-100">
-                {t.customerLabel}
-              </p>
-            </div>
-          </div>
+          <h2 className="mt-1 text-lg font-semibold text-slate-900">
+            {profile.full_name}
+          </h2>
         </div>
 
-        <div className="grid gap-4 p-6 sm:grid-cols-2">
-          <ProfileField
-            label={t.fullName}
-            value={profile.full_name}
-            icon={UserRound}
-            notRegistered={t.notRegistered}
-          />
+        <div className="px-6 py-5">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Información personal
+          </h3>
 
-          <ProfileField
-            label={t.documentType}
-            value={profile.document_type}
-            icon={FileText}
-            notRegistered={t.notRegistered}
-          />
-
-          <ProfileField
-            label={t.documentNumber}
-            value={profile.document_number}
-            icon={CreditCard}
-            notRegistered={t.notRegistered}
-          />
-
-          <ProfileField
-            label={t.phone}
-            value={profile.phone}
-            icon={Phone}
-            notRegistered={t.notRegistered}
-          />
-
-          <ProfileField
-            label={t.customerEmail}
-            value={profile.email}
-            icon={Mail}
-            notRegistered={t.notRegistered}
-          />
-
-          <ProfileField
-            label={t.accountEmail}
-            value={profile.account_email}
-            icon={ShieldCheck}
-            notRegistered={t.notRegistered}
-          />
-
-          <div className="sm:col-span-2">
+          <div className="mt-2 grid grid-cols-1 gap-x-12 sm:grid-cols-2">
             <ProfileField
-              label={t.address}
-              value={profile.address}
-              icon={MapPin}
+              label={t.fullName}
+              value={profile.full_name}
               notRegistered={t.notRegistered}
             />
+
+            <ProfileField
+              label={t.documentType}
+              value={profile.document_type}
+              notRegistered={t.notRegistered}
+            />
+
+            <ProfileField
+              label={t.documentNumber}
+              value={profile.document_number}
+              notRegistered={t.notRegistered}
+            />
+
+            <ProfileField
+              label={t.phone}
+              value={profile.phone}
+              notRegistered={t.notRegistered}
+            />
+
+            <ProfileField
+              label={t.customerEmail}
+              value={profile.email}
+              notRegistered={t.notRegistered}
+            />
+
+            <ProfileField
+              label={t.accountEmail}
+              value={profile.account_email}
+              notRegistered={t.notRegistered}
+            />
+
+            <div className="sm:col-span-2">
+              <ProfileField
+                label={t.address}
+                value={profile.address}
+                notRegistered={t.notRegistered}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Información de cuenta */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5">
-          <h2 className="font-semibold text-slate-900">
+      <section className="rounded-lg border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 px-6 py-5">
+          <h2 className="text-base font-semibold text-slate-900">
             {t.accountInformation}
           </h2>
+
           <p className="mt-1 text-sm text-slate-500">
             {t.accountDescription}
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl bg-blue-50 p-5">
-            <div className="flex items-center gap-2 text-blue-600">
-              <CreditCard size={19} />
-              <p className="text-sm font-medium">{t.creditLimit}</p>
-            </div>
+        <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="px-6 py-5">
+            <p className="text-xs font-medium text-slate-500">
+              {t.creditLimit}
+            </p>
 
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {formatMoney(profile.credit_limit, profile.currency, locale)}
+            <p className="mt-2 text-xl font-semibold tracking-tight text-blue-700">
+              {formatMoney(
+                profile.credit_limit,
+                profile.currency,
+                locale
+              )}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-50 p-5">
-            <div className="flex items-center gap-2 text-slate-500">
-              <CalendarDays size={19} />
-              <p className="text-sm font-medium">{t.customerSince}</p>
-            </div>
+          <div className="px-6 py-5">
+            <p className="text-xs font-medium text-slate-500">
+              {t.customerSince}
+            </p>
 
-            <p className="mt-3 text-lg font-bold text-slate-900">
+            <p className="mt-2 text-base font-semibold text-slate-900">
               {formatDate(profile.created_at, locale)}
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Aviso */}
-      <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <ShieldCheck size={20} className="mt-0.5 shrink-0 text-amber-600" />
+      {/* Protección de datos */}
+      <div className="flex items-start gap-3 border-t border-slate-200 pt-4">
+        <ShieldCheck
+          size={18}
+          className="mt-0.5 shrink-0 text-blue-700"
+          strokeWidth={1.8}
+        />
 
         <div>
-          <p className="text-sm font-semibold text-amber-900">
+          <p className="text-sm font-medium text-slate-800">
             {t.dataProtection}
           </p>
-          <p className="mt-1 text-sm text-amber-800">
+
+          <p className="mt-1 text-sm leading-relaxed text-slate-500">
             {t.dataProtectionDescription}
           </p>
         </div>
