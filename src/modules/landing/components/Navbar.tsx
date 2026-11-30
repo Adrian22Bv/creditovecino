@@ -118,10 +118,10 @@ export function Navbar() {
             </Link>
 
             <Link
-              href="/contact"
+              href="/register"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-all hover:bg-primary-dark"
             >
-              {translations.navbar.requestAccess}
+              {translations.navbar.signUp}
             </Link>
           </div>
         </div>
@@ -191,11 +191,11 @@ export function Navbar() {
             </Link>
 
             <Link
-              href="/contact"
+              href="/register"
               onClick={() => setIsMenuOpen(false)}
               className="inline-flex items-center justify-center rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white"
             >
-              {translations.navbar.requestAccess}
+              {translations.navbar.signUp}
             </Link>
           </div>
         </div>

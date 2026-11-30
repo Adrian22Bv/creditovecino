@@ -44,7 +44,7 @@ export interface CreateCustomerDTO {
   document_type: string;
   document_number: string;
   phone?: string | null;
-  email?: string | null;
+  email: string;
   address?: string | null;
 
   // Condiciones financieras
@@ -62,10 +62,14 @@ export interface CreateCustomerDTO {
   cutoff_day: number;
   days_after_cutoff: number;
   payment_day_of_month: number;
+
+  // Credenciales de acceso
+  temporary_password: string;
+  require_password_change: boolean;
 }
 
 export type UpdateCustomerDTO = Partial<
-  Omit<CreateCustomerDTO, "store_id">
+  Omit<CreateCustomerDTO, "store_id" | "temporary_password" | "require_password_change">
 >;
 
 export interface CustomerFilters {

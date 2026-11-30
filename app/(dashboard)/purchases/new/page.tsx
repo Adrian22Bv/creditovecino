@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -224,7 +223,7 @@ const calculateInstallmentPreview = (
 
 export default function NewPurchasePage() {
   const router = useRouter();
-  const { translations } = useI18n();
+  const { translations, language } = useI18n();
   const t = translations.purchases.newPage;
 
   const [storeId, setStoreId] = useState("");
@@ -317,8 +316,11 @@ export default function NewPurchasePage() {
 
   const currency = selectedCustomer?.currency ?? "PEN";
 
+  const locale =
+    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
+
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-PE", {
+    return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
     }).format(amount);
@@ -395,22 +397,22 @@ export default function NewPurchasePage() {
     setSaveError("");
 
     if (!selectedCustomerId) {
-      setSaveError("Selecciona un cliente.");
+      setSaveError(t.validationSelectCustomer);
       return;
     }
 
     if (!purchaseModality) {
-      setSaveError("Selecciona la modalidad de compra.");
+      setSaveError(t.validationSelectModality);
       return;
     }
 
     if (cart.length === 0) {
-      setSaveError("Agrega al menos un producto.");
+      setSaveError(t.validationAddProduct);
       return;
     }
 
     if (purchaseModality === "credit" && !creditModality) {
-      setSaveError("Selecciona la modalidad de crédito.");
+      setSaveError(t.validationSelectCreditModality);
       return;
     }
 
@@ -458,10 +460,10 @@ export default function NewPurchasePage() {
         setSaveError(
           [err.message, err.details, err.hint]
             .filter(Boolean)
-            .join(" | ") || "No se pudo registrar la compra."
+            .join(" | ") || t.saveError
         );
       } else {
-        setSaveError("No se pudo registrar la compra.");
+        setSaveError(t.saveError);
       }
     } finally {
       setIsSaving(false);
@@ -907,25 +909,24 @@ export default function NewPurchasePage() {
           <div className="flex items-center gap-2">
             <CreditCard className="size-5 text-primary" />
             <h2 className="font-semibold text-ink">
-              Simulación de financiamiento
+              {t.simulationTitle}
             </h2>
           </div>
 
           <p className="mt-1 text-sm text-muted">
-            Este es el cronograma estimado de pagos para{" "}
-            {selectedCustomer?.full_name}.
+            {t.simulationDescription.replace("{customer}", selectedCustomer?.full_name ?? "")}
           </p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl bg-surface-hover p-4">
-              <p className="text-xs text-muted">Capital de compra</p>
+              <p className="text-xs text-muted">{t.purchaseCapital}</p>
               <p className="mt-1 text-lg font-bold text-ink">
                 {formatCurrency(total)}
               </p>
             </div>
 
             <div className="rounded-xl bg-surface-hover p-4">
-              <p className="text-xs text-muted">Tasa efectiva anual (TEA)</p>
+              <p className="text-xs text-muted">{t.annualEffectiveRate}</p>
               <p className="mt-1 text-lg font-bold text-ink">
                 {(installmentPreview.tea * 100).toFixed(2)}%
               </p>
@@ -933,7 +934,7 @@ export default function NewPurchasePage() {
 
             <div className="rounded-xl bg-surface-hover p-4">
               <p className="text-xs text-muted">
-                Interés del período inicial
+                {t.initialPeriodInterest}
               </p>
               <p className="mt-1 text-lg font-bold text-ink">
                 {formatCurrency(installmentPreview.graceInterest)}
@@ -941,7 +942,7 @@ export default function NewPurchasePage() {
             </div>
 
             <div className="rounded-xl bg-surface-hover p-4">
-              <p className="text-xs text-muted">Total a pagar</p>
+              <p className="text-xs text-muted">{t.totalToPay}</p>
               <p className="mt-1 text-lg font-bold text-primary">
                 {formatCurrency(
                   installmentPreview.totalToPay +
@@ -955,18 +956,18 @@ export default function NewPurchasePage() {
 
           <div className="mt-5">
             <h3 className="mb-3 font-semibold text-ink">
-              Cronograma de pagos
+              {t.paymentSchedule}
             </h3>
 
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full min-w-[650px] text-sm">
                 <thead className="bg-surface-hover text-muted">
                   <tr>
-                    <th className="px-4 py-3 text-left">Cuota</th>
-                    <th className="px-4 py-3 text-left">Vencimiento</th>
-                    <th className="px-4 py-3 text-right">Capital</th>
-                    <th className="px-4 py-3 text-right">Interés</th>
-                    <th className="px-4 py-3 text-right">Importe</th>
+                    <th className="px-4 py-3 text-left">{t.installment}</th>
+                    <th className="px-4 py-3 text-left">{t.dueDate}</th>
+                    <th className="px-4 py-3 text-right">{t.capital}</th>
+                    <th className="px-4 py-3 text-right">{t.interest}</th>
+                    <th className="px-4 py-3 text-right">{t.amount}</th>
                   </tr>
                 </thead>
 
@@ -983,7 +984,7 @@ export default function NewPurchasePage() {
                       <td className="px-4 py-3 text-muted">
                         {new Date(
                           `${installment.dueDate}T12:00:00`
-                        ).toLocaleDateString("es-PE")}
+                        ).toLocaleDateString(locale)}
                       </td>
 
                       <td className="px-4 py-3 text-right text-muted">
@@ -1006,21 +1007,21 @@ export default function NewPurchasePage() {
 
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-line p-4">
-              <p className="text-xs text-muted">Número de cuotas</p>
+              <p className="text-xs text-muted">{t.installmentCount}</p>
               <p className="mt-1 font-semibold text-ink">
                 {installmentPreview.installments.length}
               </p>
             </div>
 
             <div className="rounded-xl border border-line p-4">
-              <p className="text-xs text-muted">Intereses de las cuotas</p>
+              <p className="text-xs text-muted">{t.installmentInterest}</p>
               <p className="mt-1 font-semibold text-ink">
                 {formatCurrency(installmentPreview.totalInterest)}
               </p>
             </div>
 
             <div className="rounded-xl border border-line p-4">
-              <p className="text-xs text-muted">Cuota mensual aproximada</p>
+              <p className="text-xs text-muted">{t.approximateMonthlyPayment}</p>
               <p className="mt-1 font-semibold text-ink">
                 {formatCurrency(installmentPreview.monthlyPayment)}
               </p>
@@ -1029,15 +1030,13 @@ export default function NewPurchasePage() {
 
           {selectedCustomer?.grace_type === "partial" && (
             <p className="mt-3 text-sm text-muted">
-              El interés del período inicial se registra por separado y no
-              está incluido en las cuotas.
+              {t.partialGraceNotice}
             </p>
           )}
 
           {selectedCustomer?.grace_type === "total" && (
             <p className="mt-3 text-sm text-muted">
-              El interés del período inicial está incorporado en la deuda
-              financiada.
+              {t.totalGraceNotice}
             </p>
           )}
         </section>
@@ -1059,7 +1058,7 @@ export default function NewPurchasePage() {
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving && <LoaderCircle className="size-5 animate-spin" />}
-          {isSaving ? "Registrando compra..." : "Registrar compra"}
+          {isSaving ? t.savingPurchase : t.submitPurchase}
         </button>
       </section>
 

@@ -48,7 +48,7 @@ export function Hero() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/sign-up"
+                href="/register"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-dark px-7 py-4 text-sm font-bold text-white shadow-lg shadow-primary-dark/20 transition-all hover:-translate-y-0.5 hover:bg-ink"
               >
                 {t.primaryButton}

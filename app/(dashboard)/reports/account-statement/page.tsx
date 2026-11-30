@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -16,41 +15,49 @@ import {
 import { getCurrentUserStore } from "@/src/modules/stores/services/storeContextService";
 import { useCustomers } from "@/src/modules/customers";
 import { useAccountStatement } from "@/src/modules/reports/hooks/useAccountStatement";
+import { useI18n } from "@/src/shared/i18n";
 
 import type { AccountStatementMovement } from "@/src/modules/reports/types/accountStatement.types";
 
-function formatCurrency(value: number, currency = "PEN") {
-  return new Intl.NumberFormat("es-PE", {
+function formatCurrency(value: number, currency = "PEN", locale = "es-PE") {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
   }).format(value);
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   if (!value) return "—";
 
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
 
-  return new Intl.DateTimeFormat("es-PE", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
   }).format(date);
 }
 
-function movementLabel(type: AccountStatementMovement["type"]) {
-  const labels = {
-    purchase: "Compra",
-    payment: "Pago",
-    interest: "Interés",
-    late_fee: "Mora",
+function movementLabel(
+  type: AccountStatementMovement["type"],
+  labels: { purchase: string; payment: string; interest: string; lateFee: string }
+) {
+  const values = {
+    purchase: labels.purchase,
+    payment: labels.payment,
+    interest: labels.interest,
+    late_fee: labels.lateFee,
   };
 
-  return labels[type];
+  return values[type];
 }
 
 export default function AccountStatementPage() {
+  const { translations, language } = useI18n();
+  const t = translations.accountStatement;
+  const locale =
+    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
   const [storeId, setStoreId] = useState("");
   const [storeLoading, setStoreLoading] = useState(true);
   const [storeError, setStoreError] = useState<string | null>(null);
@@ -117,7 +124,7 @@ export default function AccountStatementPage() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3">
         <LoaderCircle className="size-8 animate-spin text-primary" />
-        <p className="text-sm text-muted">Cargando estado de cuenta...</p>
+        <p className="text-sm text-muted">{t.loading}</p>
       </div>
     );
   }
@@ -126,14 +133,14 @@ export default function AccountStatementPage() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
         <AlertCircle className="size-9 text-red-500" />
-        <p className="font-semibold text-ink">No se pudo cargar la tienda</p>
+        <p className="font-semibold text-ink">{t.storeLoadError}</p>
         <p className="text-sm text-muted">{storeError}</p>
         <button
           onClick={() => window.location.reload()}
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <RefreshCw size={16} />
-          Intentar nuevamente
+          {t.retry}
         </button>
       </div>
     );
@@ -143,9 +150,9 @@ export default function AccountStatementPage() {
     <div className="space-y-6 pb-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Estado de cuenta</h1>
+          <h1 className="text-2xl font-bold text-ink">{t.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            Consulta los movimientos, cargos y pagos de tus clientes.
+            {t.subtitle}
           </p>
         </div>
         <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -156,7 +163,7 @@ export default function AccountStatementPage() {
       <section className="rounded-xl border border-line bg-white p-5">
         <div className="mb-3 flex items-center gap-2">
           <Search size={18} className="text-primary" />
-          <h2 className="font-semibold text-ink">Seleccionar cliente</h2>
+          <h2 className="font-semibold text-ink">{t.selectCustomer}</h2>
         </div>
 
         <select
@@ -164,7 +171,7 @@ export default function AccountStatementPage() {
           onChange={(event) => handleCustomerChange(event.target.value)}
           className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-primary sm:max-w-xl"
         >
-          <option value="">Selecciona un cliente...</option>
+          <option value="">{t.selectCustomerPlaceholder}</option>
           {customers.map((customer) => (
             <option key={customer.id} value={customer.id}>
               {customer.full_name} — {customer.document_number}
@@ -178,7 +185,7 @@ export default function AccountStatementPage() {
 
         {customers.length === 0 && !customersError && (
           <p className="mt-3 text-sm text-muted">
-            Todavía no tienes clientes registrados.
+            {t.noCustomers}
           </p>
         )}
       </section>
@@ -188,7 +195,7 @@ export default function AccountStatementPage() {
           <section className="rounded-xl border border-line bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs text-muted">Cliente seleccionado</p>
+                <p className="text-xs text-muted">{t.selectedCustomer}</p>
                 <h2 className="mt-1 text-lg font-bold text-ink">
                   {selectedCustomer.full_name}
                 </h2>
@@ -198,11 +205,12 @@ export default function AccountStatementPage() {
                 </p>
               </div>
               <div className="sm:text-right">
-                <p className="text-xs text-muted">Límite de crédito</p>
+                <p className="text-xs text-muted">{t.creditLimit}</p>
                 <p className="mt-1 text-xl font-bold text-primary">
                   {formatCurrency(
                     Number(selectedCustomer.credit_limit || 0),
-                    currency
+                    currency,
+                    locale
                   )}
                 </p>
               </div>
@@ -218,31 +226,33 @@ export default function AccountStatementPage() {
 
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryCard
-              title="Compras al crédito"
-              value={formatCurrency(data.summary.totalPurchases, currency)}
+              title={t.creditPurchases}
+              value={formatCurrency(data.summary.totalPurchases, currency, locale)}
               icon={<ArrowUpRight size={20} />}
               color="blue"
             />
             <SummaryCard
-              title="Total pagado"
-              value={formatCurrency(data.summary.totalPayments, currency)}
+              title={t.totalPaid}
+              value={formatCurrency(data.summary.totalPayments, currency, locale)}
               icon={<ArrowDownLeft size={20} />}
               color="green"
             />
             <SummaryCard
-              title="Intereses y mora"
+              title={t.interestAndLateFees}
               value={formatCurrency(
                 data.summary.totalInterest + data.summary.totalLateFees,
-                currency
+                currency,
+                locale
               )}
               icon={<Wallet size={20} />}
               color="orange"
             />
             <SummaryCard
-              title="Saldo pendiente"
+              title={t.outstandingBalance}
               value={formatCurrency(
                 data.summary.outstandingBalance,
-                currency
+                currency,
+                locale
               )}
               icon={<Wallet size={20} />}
               color="purple"
@@ -252,9 +262,9 @@ export default function AccountStatementPage() {
           <section className="overflow-hidden rounded-xl border border-line bg-white">
             <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-semibold text-ink">Movimientos</h2>
+                <h2 className="font-semibold text-ink">{t.movements}</h2>
                 <p className="mt-1 text-xs text-muted">
-                  Historial de compras, intereses, cargos y pagos.
+                  {t.movementsDescription}
                 </p>
               </div>
               <button
@@ -267,7 +277,7 @@ export default function AccountStatementPage() {
                   size={16}
                   className={statementLoading ? "animate-spin" : ""}
                 />
-                Actualizar
+                {t.refresh}
               </button>
             </div>
 
@@ -275,17 +285,17 @@ export default function AccountStatementPage() {
               <div className="flex min-h-48 flex-col items-center justify-center gap-3">
                 <LoaderCircle className="size-7 animate-spin text-primary" />
                 <p className="text-sm text-muted">
-                  Cargando movimientos...
+                  {t.loadingMovements}
                 </p>
               </div>
             ) : movements.length === 0 ? (
               <div className="flex min-h-52 flex-col items-center justify-center px-5 text-center">
                 <FileText size={32} className="text-muted" />
                 <p className="mt-3 font-medium text-ink">
-                  No hay movimientos registrados
+                  {t.noMovements}
                 </p>
                 <p className="mt-1 text-sm text-muted">
-                  Este cliente todavía no tiene movimientos de crédito.
+                  {t.noMovementsDescription}
                 </p>
               </div>
             ) : (
@@ -293,17 +303,17 @@ export default function AccountStatementPage() {
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead className="bg-field text-xs text-muted">
                     <tr>
-                      <th className="px-5 py-3 font-medium">Fecha</th>
-                      <th className="px-5 py-3 font-medium">Movimiento</th>
-                      <th className="px-5 py-3 font-medium">Descripción</th>
+                      <th className="px-5 py-3 font-medium">{t.date}</th>
+                      <th className="px-5 py-3 font-medium">{t.movement}</th>
+                      <th className="px-5 py-3 font-medium">{t.description}</th>
                       <th className="px-5 py-3 text-right font-medium">
-                        Cargo
+                        {t.debit}
                       </th>
                       <th className="px-5 py-3 text-right font-medium">
-                        Abono
+                        {t.credit}
                       </th>
                       <th className="px-5 py-3 text-right font-medium">
-                        Saldo
+                        {t.balance}
                       </th>
                     </tr>
                   </thead>
@@ -311,11 +321,11 @@ export default function AccountStatementPage() {
                     {movements.map((movement) => (
                       <tr key={movement.id} className="transition hover:bg-field/50">
                         <td className="whitespace-nowrap px-5 py-4 text-muted">
-                          {formatDate(movement.date)}
+                          {formatDate(movement.date, locale)}
                         </td>
                         <td className="px-5 py-4">
                           <span className="rounded-full bg-field px-2.5 py-1 text-xs font-medium text-ink">
-                            {movementLabel(movement.type)}
+                            {movementLabel(movement.type, t.movementTypes)}
                           </span>
                         </td>
                         <td className="px-5 py-4 text-ink">
@@ -323,16 +333,16 @@ export default function AccountStatementPage() {
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-right text-red-600">
                           {movement.debit > 0
-                            ? formatCurrency(movement.debit, currency)
+                            ? formatCurrency(movement.debit, currency, locale)
                             : "—"}
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-right text-green-600">
                           {movement.credit > 0
-                            ? formatCurrency(movement.credit, currency)
+                            ? formatCurrency(movement.credit, currency, locale)
                             : "—"}
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-ink">
-                          {formatCurrency(movement.balance, currency)}
+                          {formatCurrency(movement.balance, currency, locale)}
                         </td>
                       </tr>
                     ))}

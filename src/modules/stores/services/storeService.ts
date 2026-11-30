@@ -4,6 +4,7 @@ import type { StoreListItem, StoresData } from "../types/store.types";
 interface StoreRecord {
   id: string;
   owner_user_id: string;
+  store_admin_user_id: string | null;
   name: string;
   type: string;
   ruc: string;
@@ -25,22 +26,31 @@ export async function getStoresData(): Promise<StoresData> {
 
   const { data: storeRecords, error: storesError } = await supabase
     .from("stores")
-    .select("id, owner_user_id, name, type, ruc, is_active, created_at")
+    .select(
+      "id, owner_user_id, store_admin_user_id, name, type, ruc, is_active, created_at"
+    )
     .order("created_at", { ascending: false });
 
   if (storesError) throw storesError;
 
   const stores = (storeRecords ?? []) as StoreRecord[];
 
-  const ownerIds = [...new Set(stores.map((store) => store.owner_user_id))];
+  const storeAdminIds = [
+    ...new Set(
+      stores
+        .map((store) => store.store_admin_user_id)
+        .filter((id): id is string => id !== null)
+    ),
+  ];
+
   const storeIds = stores.map((store) => store.id);
 
   const [profilesResult, customersResult] = await Promise.all([
-    ownerIds.length
+    storeAdminIds.length
       ? supabase
           .from("profiles")
           .select("id, full_name")
-          .in("id", ownerIds)
+          .in("id", storeAdminIds)
       : Promise.resolve({ data: [], error: null }),
 
     storeIds.length
@@ -77,8 +87,9 @@ export async function getStoresData(): Promise<StoresData> {
     type: store.type,
     ruc: store.ruc,
     isActive: store.is_active,
-    administratorName:
-      profileMap.get(store.owner_user_id) ?? "Sin responsable",
+    administratorName: store.store_admin_user_id
+      ? profileMap.get(store.store_admin_user_id) ?? "Sin responsable"
+      : "Sin asignar",
     customerCount: customerCounts.get(store.id) ?? 0,
     createdAt: store.created_at,
   }));

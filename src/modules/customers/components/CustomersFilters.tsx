@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Search, RotateCcw } from "lucide-react";

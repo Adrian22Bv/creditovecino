@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -306,7 +305,7 @@ export default function ProductsPage() {
               type="button"
               onClick={closeForm}
               className="rounded-lg p-2 text-muted transition hover:bg-field"
-              aria-label="Cerrar"
+              aria-label={t.close}
             >
               <X className="size-5" />
             </button>
@@ -331,7 +330,7 @@ export default function ProductsPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-muted">
                     <ImageIcon className="size-10" />
-                    <span className="text-xs">Sin imagen</span>
+                    <span className="text-xs">{t.noImage}</span>
                   </div>
                 )}
               </div>
@@ -515,12 +514,11 @@ export default function ProductsPage() {
               id="delete-modal-title"
               className="text-lg font-bold text-ink"
             >
-              ¿Eliminar producto?
+              {t.deleteConfirmTitle}
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-muted">
-              Esta acción eliminará el producto de tu catálogo y, si corresponde,
-              también su imagen almacenada. No podrás deshacer esta acción.
+              {t.deleteConfirmDescription}
             </p>
 
             <p className="mt-3 rounded-lg bg-field px-3 py-2 text-sm font-semibold text-ink">
@@ -534,7 +532,7 @@ export default function ProductsPage() {
                 onClick={() => setPendingDeleteProduct(null)}
                 className="rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text transition hover:bg-field disabled:opacity-50"
               >
-                Cancelar
+                {t.cancel}
               </button>
 
               <button
@@ -547,7 +545,7 @@ export default function ProductsPage() {
                   <LoaderCircle className="size-4 animate-spin" />
                 )}
 
-                {isDeleting ? "Eliminando..." : "Eliminar"}
+                {isDeleting ? t.deleting : t.delete}
               </button>
             </div>
           </div>

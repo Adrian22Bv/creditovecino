@@ -219,7 +219,8 @@ export async function POST(request: NextRequest) {
     const { error: insertStoreError } = await adminClient
       .from("stores")
       .insert({
-        owner_user_id: createdUserId,
+        owner_user_id: user.id,
+        store_admin_user_id: createdUserId,
         name,
         type,
         ruc,
@@ -227,6 +228,10 @@ export async function POST(request: NextRequest) {
         address,
         is_active: true,
       });
+    
+    if (insertStoreError) {
+      throw new Error("No se pudo registrar la tienda.");
+    }
 
     if (insertStoreError) {
       throw new Error("No se pudo registrar la tienda.");
@@ -248,7 +253,7 @@ export async function POST(request: NextRequest) {
         await adminClient
           .from("stores")
           .delete()
-          .eq("owner_user_id", createdUserId);
+          .eq("store_admin_user_id", createdUserId);
 
         await adminClient
           .from("profiles")

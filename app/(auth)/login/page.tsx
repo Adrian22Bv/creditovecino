@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -35,6 +34,16 @@ export default function LoginPage() {
     try {
       const profile = await signIn(email.trim(), password);
 
+      // Obligar a cambiar la contraseña temporal.
+      if (
+        profile.must_change_password &&
+        (profile.role === "store_admin" || profile.role === "customer")
+      ) {
+        router.replace("/change-password");
+        return;
+      }
+
+      // Redirección según el rol.
       if (profile.role === "general_admin") {
         router.replace("/admin/dashboard");
         return;
@@ -42,6 +51,11 @@ export default function LoginPage() {
 
       if (profile.role === "store_admin") {
         router.replace("/dashboard");
+        return;
+      }
+
+      if (profile.role === "customer") {
+        router.replace("/portal");
         return;
       }
 
@@ -65,7 +79,6 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col bg-[#EAF4FD]">
-
       {/* Back to home */}
       <Link
         href="/"
@@ -78,7 +91,6 @@ export default function LoginPage() {
       {/* Main content */}
       <div className="flex flex-1 items-center justify-center px-5 pb-10 pt-20 sm:px-8 sm:pb-12 sm:pt-16">
         <div className="grid w-full max-w-5xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
-
           {/* Brand presentation */}
           <section className="flex flex-col items-center text-center">
             <Image
@@ -103,7 +115,6 @@ export default function LoginPage() {
             </h1>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-
               {/* Email */}
               <div>
                 <label
@@ -174,7 +185,7 @@ export default function LoginPage() {
               {/* Forgot password */}
               <div className="text-right">
                 <Link
-                  href="/forgot-password"
+                  href=""
                   className="text-sm text-ink underline underline-offset-2 transition-colors hover:text-primary-dark"
                 >
                   {translations.login.forgotPassword}
@@ -211,10 +222,10 @@ export default function LoginPage() {
               </p>
 
               <Link
-                href="/contact"
+                href="/register"
                 className="text-sm text-ink underline underline-offset-2 transition-colors hover:text-primary-dark"
               >
-                {translations.login.requestAccess}
+                {translations.login.signUp}
               </Link>
             </div>
           </section>

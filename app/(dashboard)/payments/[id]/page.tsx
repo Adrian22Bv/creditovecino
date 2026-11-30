@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,27 +17,15 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { useI18n } from "@/src/shared/i18n";
 import { usePaymentListDetail } from "@/src/modules/payment-lists";
 import PaymentRegistrationForm from "@/src/modules/payments/components/PaymentRegistrationForm";
 import { getCurrentUserStore } from "@/src/modules/stores/services/storeContextService";
 
-const currency = (amount: number) =>
-  `S/ ${amount.toLocaleString("es-PE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-
-const formatDate = (value: string | null) => {
-  if (!value) return "—";
-
-  return new Date(`${value}T00:00:00`).toLocaleDateString("es-PE", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-};
-
 export default function PaymentListDetailPage() {
+  const { translations, language } = useI18n();
+  const t = translations.paymentListDetail;
+
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
@@ -46,6 +33,25 @@ export default function PaymentListDetailPage() {
 
   const [storeId, setStoreId] = useState("");
   const [storeError, setStoreError] = useState(false);
+
+  const locale =
+    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
+
+  const currency = (amount: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "PEN",
+    }).format(amount);
+
+  const formatDate = (value: string | null) => {
+    if (!value) return "—";
+
+    return new Date(`${value}T00:00:00`).toLocaleDateString(locale, {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   const {
     paymentList,
@@ -76,7 +82,7 @@ export default function PaymentListDetailPage() {
         <AlertCircle className="size-9 text-danger" />
 
         <p className="font-semibold text-ink">
-          No se pudo obtener la información de la tienda.
+          {t.storeError}
         </p>
 
         <button
@@ -85,7 +91,7 @@ export default function PaymentListDetailPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <ArrowLeft className="size-4" />
-          Volver a cobranzas
+          {t.backToPayments}
         </button>
       </div>
     );
@@ -96,7 +102,7 @@ export default function PaymentListDetailPage() {
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3">
         <LoaderCircle className="size-8 animate-spin text-primary" />
         <p className="text-sm text-muted">
-          Cargando detalle de cobranza...
+          {t.loading}
         </p>
       </div>
     );
@@ -108,7 +114,7 @@ export default function PaymentListDetailPage() {
         <AlertCircle className="size-9 text-danger" />
 
         <p className="font-semibold text-ink">
-          No se pudo cargar el detalle de la cobranza.
+          {t.loadError}
         </p>
 
         <button
@@ -117,7 +123,7 @@ export default function PaymentListDetailPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <RefreshCw className="size-4" />
-          Reintentar
+          {t.retry}
         </button>
       </div>
     );
@@ -129,11 +135,11 @@ export default function PaymentListDetailPage() {
         <FileText className="size-10 text-muted" />
 
         <h2 className="font-semibold text-ink">
-          Lista de cobranza no encontrada
+          {t.notFound}
         </h2>
 
         <p className="text-sm text-muted">
-          No se encontró la lista o no tienes acceso a ella.
+          {t.notFoundDescription}
         </p>
 
         <button
@@ -142,7 +148,7 @@ export default function PaymentListDetailPage() {
           className="mt-2 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <ArrowLeft className="size-4" />
-          Volver a cobranzas
+          {t.backToPayments}
         </button>
       </div>
     );
@@ -161,6 +167,7 @@ export default function PaymentListDetailPage() {
   const totalAmount = totalCapital + totalInterest;
   const totalPaid = paymentList.payment?.amount ?? null;
   const lateFee = paymentList.payment?.late_fee ?? 0;
+
   return (
     <div className="space-y-6 pb-8">
       {/* Encabezado */}
@@ -172,15 +179,15 @@ export default function PaymentListDetailPage() {
             className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-primary"
           >
             <ArrowLeft className="size-4" />
-            Volver a cobranzas
+            {t.backToPayments}
           </button>
 
           <h1 className="text-2xl font-bold text-ink">
-            Detalle de cobranza
+            {t.title}
           </h1>
 
           <p className="mt-1 text-sm text-muted">
-            Consulta los datos del cliente y las cuotas incluidas en esta lista.
+            {t.subtitle}
           </p>
         </div>
 
@@ -196,45 +203,49 @@ export default function PaymentListDetailPage() {
               paymentList.is_active ? "bg-emerald-500" : "bg-gray-400"
             }`}
           />
-          {paymentList.is_active ? "Activa" : "Inactiva"}
+          {paymentList.is_active ? t.active : t.inactive}
         </span>
       </header>
 
       {/* Resumen */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <SummaryCard
-            title="Deuda base"
-            value={currency(totalAmount)}
-            description="Capital e interés compensatorio"
-            icon={<Wallet className="size-5" />}
-          />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <SummaryCard
+          title={t.baseDebt}
+          value={currency(totalAmount)}
+          description={t.baseDebtDescription}
+          icon={<Wallet className="size-5" />}
+        />
 
-          {totalPaid !== null && (
+        {totalPaid !== null && (
           <SummaryCard
-            title="Total pagado"
+            title={t.totalPaid}
             value={currency(totalPaid)}
-            description={`Incluye ${currency(lateFee)} de mora`}
+            description={t.lateFeeDescription.replace(
+              "{amount}",
+              currency(lateFee)
+            )}
             icon={<Wallet className="size-5" />}
           />
         )}
+
         <SummaryCard
-          title="Capital"
+          title={t.capital}
           value={currency(totalCapital)}
-          description="Capital de las cuotas"
+          description={t.capitalDescription}
           icon={<FileText className="size-5" />}
         />
 
         <SummaryCard
-          title="Intereses"
+          title={t.interest}
           value={currency(totalInterest)}
-          description="Interés compensatorio"
+          description={t.interestDescription}
           icon={<CheckCircle2 className="size-5" />}
         />
 
         <SummaryCard
-          title="Cuotas incluidas"
+          title={t.includedInstallments}
           value={paymentList.details.length.toString()}
-          description="Cuotas en esta lista"
+          description={t.installmentsDescription}
           icon={<Clock3 className="size-5" />}
         />
       </section>
@@ -248,34 +259,34 @@ export default function PaymentListDetailPage() {
 
           <div>
             <h2 className="font-semibold text-ink">
-              Información del cliente
+              {t.customerInformation}
             </h2>
             <p className="text-xs text-muted">
-              Datos del cliente asociado a la cobranza
+              {t.customerInformationDescription}
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <InfoItem
-            label="Nombre completo"
+            label={t.fullName}
             value={paymentList.customer.full_name}
           />
 
           <InfoItem
-            label="Documento"
+            label={t.document}
             value={paymentList.customer.document_number}
           />
 
           <InfoItem
-            label="Teléfono"
-            value={paymentList.customer.phone || "No registrado"}
+            label={t.phone}
+            value={paymentList.customer.phone || t.notRegistered}
             icon={<Phone className="size-4" />}
           />
 
           <InfoItem
-            label="Dirección"
-            value={paymentList.customer.address || "No registrada"}
+            label={t.address}
+            value={paymentList.customer.address || t.addressNotRegistered}
             icon={<MapPin className="size-4" />}
           />
         </div>
@@ -290,22 +301,22 @@ export default function PaymentListDetailPage() {
 
           <div>
             <h2 className="font-semibold text-ink">
-              Información de la lista
+              {t.listInformation}
             </h2>
             <p className="text-xs text-muted">
-              Fechas de corte y pago programado
+              {t.listInformationDescription}
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <InfoItem
-            label="Fecha de corte"
+            label={t.cutoffDate}
             value={formatDate(paymentList.cutoff_date)}
           />
 
           <InfoItem
-            label={paymentList.payment ? "Fecha de pago real" : "Fecha de pago"}
+            label={paymentList.payment ? t.actualPaymentDate : t.paymentDate}
             value={formatDate(
               paymentList.payment?.actual_payment_date ?? paymentList.payment_date
             )}
@@ -313,7 +324,7 @@ export default function PaymentListDetailPage() {
           />
 
           <InfoItem
-            label="Fecha de creación"
+            label={t.creationDate}
             value={formatDate(paymentList.created_at.split("T")[0])}
           />
         </div>
@@ -332,30 +343,31 @@ export default function PaymentListDetailPage() {
       <section className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="border-b border-line px-5 py-4 sm:px-6">
           <h2 className="font-semibold text-ink">
-            Cuotas incluidas en la cobranza
+            {t.installmentsTitle}
           </h2>
 
           <p className="mt-1 text-xs text-muted">
-            {paymentList.details.length} cuotas registradas para este cliente
+            {t.installmentsRegistered
+              .replace("{count}", String(paymentList.details.length))}
           </p>
         </div>
 
         {paymentList.details.length === 0 ? (
           <div className="px-6 py-12 text-center text-sm text-muted">
-            Esta lista no contiene cuotas registradas.
+            {t.noInstallments}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="bg-field text-xs uppercase text-muted">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Cuota</th>
-                  <th className="px-5 py-4 font-semibold">Compra</th>
-                  <th className="px-5 py-4 font-semibold">Vencimiento</th>
-                  <th className="px-5 py-4 font-semibold">Días de interés</th>
-                  <th className="px-5 py-4 font-semibold">Capital</th>
-                  <th className="px-5 py-4 font-semibold">Interés</th>
-                  <th className="px-5 py-4 text-right font-semibold">Total</th>
+                  <th className="px-5 py-4 font-semibold">{t.installment}</th>
+                  <th className="px-5 py-4 font-semibold">{t.purchase}</th>
+                  <th className="px-5 py-4 font-semibold">{t.dueDate}</th>
+                  <th className="px-5 py-4 font-semibold">{t.interestDays}</th>
+                  <th className="px-5 py-4 font-semibold">{t.capital}</th>
+                  <th className="px-5 py-4 font-semibold">{t.interest}</th>
+                  <th className="px-5 py-4 text-right font-semibold">{t.total}</th>
                 </tr>
               </thead>
 
@@ -364,8 +376,11 @@ export default function PaymentListDetailPage() {
                   <tr key={detail.id} className="transition hover:bg-field/40">
                     <td className="px-5 py-4 font-semibold text-ink">
                       {detail.installment_number !== null
-                        ? `Cuota ${detail.installment_number}`
-                        : "Sin cuota"}
+                        ? t.installmentNumber.replace(
+                            "{number}",
+                            String(detail.installment_number)
+                          )
+                        : t.noInstallment}
                     </td>
 
                     <td className="px-5 py-4 text-muted">
@@ -403,7 +418,7 @@ export default function PaymentListDetailPage() {
                     colSpan={4}
                     className="px-5 py-4 font-semibold text-ink"
                   >
-                    Totales
+                    {t.totals}
                   </td>
 
                   <td className="whitespace-nowrap px-5 py-4 font-semibold text-ink">

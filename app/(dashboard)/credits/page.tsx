@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,34 +13,14 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { useI18n } from "@/src/shared/i18n";
 import { getCurrentUserStore } from "@/src/modules/stores/services/storeContextService";
 import { useCreditOverview } from "@/src/modules/credit-conditions/hooks/useCreditOverview";
 
-const currency = (amount: number) =>
-  `S/ ${amount.toLocaleString("es-PE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-
-const date = (value: string | null) => {
-  if (!value) return "—";
-
-  return new Date(`${value}T00:00:00`).toLocaleDateString("es-PE");
-};
-
-const STATUS_LABELS = {
-  paid: "Pagado",
-  overdue: "Vencido",
-  active: "Vigente",
-};
-
-const STATUS_STYLES = {
-  paid: "bg-emerald-50 text-emerald-700",
-  overdue: "bg-red-50 text-red-700",
-  active: "bg-blue-50 text-blue-700",
-};
-
 export default function CreditsPage() {
+  const { translations, language } = useI18n();
+  const t = translations.credits;
+
   const [storeId, setStoreId] = useState("");
   const [storeLoading, setStoreLoading] = useState(true);
   const [storeError, setStoreError] = useState(false);
@@ -60,6 +39,33 @@ export default function CreditsPage() {
     error,
     refresh,
   } = useCreditOverview(storeId);
+
+  const locale =
+    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
+
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "PEN",
+    }).format(amount);
+
+  const formatDate = (value: string | null) => {
+    if (!value) return "—";
+
+    return new Date(`${value}T00:00:00`).toLocaleDateString(locale);
+  };
+
+  const statusLabels: Record<string, string> = {
+    paid: t.paid,
+    overdue: t.overdue,
+    active: t.active,
+  };
+
+  const statusStyles: Record<string, string> = {
+    paid: "bg-emerald-50 text-emerald-700",
+    overdue: "bg-red-50 text-red-700",
+    active: "bg-blue-50 text-blue-700",
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -89,7 +95,7 @@ export default function CreditsPage() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3">
         <LoaderCircle className="size-8 animate-spin text-primary" />
-        <p className="text-sm text-muted">Cargando créditos...</p>
+        <p className="text-sm text-muted">{t.loading}</p>
       </div>
     );
   }
@@ -99,14 +105,14 @@ export default function CreditsPage() {
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-center">
         <AlertCircle className="size-9 text-danger" />
         <p className="font-semibold text-ink">
-          No se pudo cargar la información de la tienda.
+          {t.storeLoadError}
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
-          Reintentar
+          {t.retry}
         </button>
       </div>
     );
@@ -116,9 +122,9 @@ export default function CreditsPage() {
     <div className="space-y-6 pb-8">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Créditos</h1>
+          <h1 className="text-2xl font-bold text-ink">{t.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            Consulta los créditos otorgados y controla los saldos pendientes.
+            {t.subtitle}
           </p>
         </div>
 
@@ -129,45 +135,45 @@ export default function CreditsPage() {
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-field disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${isLoading ? "animate-spin" : ""}`} />
-          Actualizar
+          {t.refresh}
         </button>
       </header>
 
       {error && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <span>No se pudieron cargar los créditos.</span>
+          <span>{t.loadCreditsError}</span>
           <button onClick={refresh} className="font-semibold underline">
-            Reintentar
+            {t.retry}
           </button>
         </div>
       )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          title="Total de créditos"
+          title={t.totalCredits}
           value={totalCredits.toString()}
-          description="Compras financiadas"
+          description={t.financedPurchases}
           icon={<CreditCard className="size-5" />}
         />
 
         <SummaryCard
-          title="Capital financiado"
-          value={currency(totalFinanced)}
-          description="Importe total otorgado"
+          title={t.financedCapital}
+          value={formatCurrency(totalFinanced)}
+          description={t.totalAmountGranted}
           icon={<Wallet className="size-5" />}
         />
 
         <SummaryCard
-          title="Capital amortizado"
-          value={currency(totalPaid)}
-          description="Capital ya pagado"
+          title={t.amortizedCapital}
+          value={formatCurrency(totalPaid)}
+          description={t.capitalAlreadyPaid}
           icon={<CheckCircle2 className="size-5" />}
         />
 
         <SummaryCard
-          title="Capital pendiente"
-          value={currency(totalOutstanding)}
-          description="Saldo por recuperar"
+          title={t.outstandingCapital}
+          value={formatCurrency(totalOutstanding)}
+          description={t.balanceToRecover}
           icon={<Clock3 className="size-5" />}
         />
       </section>
@@ -175,9 +181,11 @@ export default function CreditsPage() {
       <section className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex flex-col gap-4 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <h2 className="font-semibold text-ink">Créditos registrados</h2>
+            <h2 className="font-semibold text-ink">
+              {t.registeredCredits}
+            </h2>
             <p className="mt-1 text-xs text-muted">
-              {filteredCredits.length} resultados
+              {t.results.replace("{count}", String(filteredCredits.length))}
             </p>
           </div>
 
@@ -187,7 +195,7 @@ export default function CreditsPage() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar cliente..."
+                placeholder={t.searchPlaceholder}
                 className="w-full rounded-lg border border-line bg-white py-2.5 pl-9 pr-3 text-sm text-ink outline-none focus:border-primary sm:w-64"
               />
             </div>
@@ -197,10 +205,10 @@ export default function CreditsPage() {
               onChange={(event) => setStatus(event.target.value)}
               className="rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-primary"
             >
-              <option value="all">Todos los estados</option>
-              <option value="active">Vigentes</option>
-              <option value="overdue">Vencidos</option>
-              <option value="paid">Pagados</option>
+              <option value="all">{t.allStatuses}</option>
+              <option value="active">{t.activePlural}</option>
+              <option value="overdue">{t.overduePlural}</option>
+              <option value="paid">{t.paidPlural}</option>
             </select>
           </div>
         </div>
@@ -209,14 +217,14 @@ export default function CreditsPage() {
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="bg-field text-xs uppercase text-muted">
               <tr>
-                <th className="px-6 py-4 font-semibold">Cliente</th>
-                <th className="px-6 py-4 font-semibold">Fecha</th>
-                <th className="px-6 py-4 font-semibold">Financiado</th>
-                <th className="px-6 py-4 font-semibold">Amortizado</th>
-                <th className="px-6 py-4 font-semibold">Saldo</th>
-                <th className="px-6 py-4 font-semibold">Cuotas</th>
-                <th className="px-6 py-4 font-semibold">Próximo vencimiento</th>
-                <th className="px-6 py-4 font-semibold">Estado</th>
+                <th className="px-6 py-4 font-semibold">{t.customer}</th>
+                <th className="px-6 py-4 font-semibold">{t.date}</th>
+                <th className="px-6 py-4 font-semibold">{t.financed}</th>
+                <th className="px-6 py-4 font-semibold">{t.amortized}</th>
+                <th className="px-6 py-4 font-semibold">{t.balance}</th>
+                <th className="px-6 py-4 font-semibold">{t.installments}</th>
+                <th className="px-6 py-4 font-semibold">{t.nextDueDate}</th>
+                <th className="px-6 py-4 font-semibold">{t.status}</th>
               </tr>
             </thead>
 
@@ -228,46 +236,46 @@ export default function CreditsPage() {
                       {credit.customerName}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {credit.documentNumber || "Sin documento"}
+                      {credit.documentNumber || t.noDocument}
                     </p>
                   </td>
 
                   <td className="px-6 py-4 text-muted">
-                    {date(credit.purchaseDate)}
+                    {formatDate(credit.purchaseDate)}
                   </td>
 
                   <td className="px-6 py-4 font-medium text-ink">
-                    {currency(credit.total)}
+                    {formatCurrency(credit.total)}
                   </td>
 
                   <td className="px-6 py-4 text-emerald-700">
-                    {currency(credit.paidCapital)}
+                    {formatCurrency(credit.paidCapital)}
                   </td>
 
                   <td className="px-6 py-4 font-semibold text-ink">
-                    {currency(credit.outstandingCapital)}
+                    {formatCurrency(credit.outstandingCapital)}
                   </td>
 
                   <td className="px-6 py-4 text-muted">
                     {credit.installmentCount > 0
                       ? `${credit.paidInstallments}/${credit.installmentCount}`
                       : credit.financingMonths
-                        ? `${credit.financingMonths} meses`
-                        : "Sin cuotas"}
+                        ? `${credit.financingMonths} ${t.months}`
+                        : t.noInstallments}
                   </td>
 
                   <td className="px-6 py-4 text-muted">
                     <span className="inline-flex items-center gap-2">
                       <CalendarDays className="size-4" />
-                      {date(credit.expectedPaymentDate)}
+                      {formatDate(credit.expectedPaymentDate)}
                     </span>
                   </td>
 
                   <td className="px-6 py-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[credit.status]}`}
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[credit.status] ?? "bg-gray-100 text-gray-700"}`}
                     >
-                      {STATUS_LABELS[credit.status]}
+                      {statusLabels[credit.status] ?? credit.status}
                     </span>
                   </td>
                 </tr>
@@ -278,10 +286,10 @@ export default function CreditsPage() {
                   <td colSpan={8} className="px-6 py-16 text-center">
                     <CreditCard className="mx-auto size-9 text-muted/50" />
                     <p className="mt-3 font-medium text-ink">
-                      No se encontraron créditos
+                      {t.noCreditsFound}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      Prueba cambiando los filtros o registra una compra al crédito.
+                      {t.noCreditsDescription}
                     </p>
                   </td>
                 </tr>

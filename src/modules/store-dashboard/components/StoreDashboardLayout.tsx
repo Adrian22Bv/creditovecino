@@ -90,7 +90,7 @@ export default function StoreDashboardLayout({
           getCurrentUserStore(),
           supabase
             .from("profiles")
-            .select("full_name, role, is_active")
+            .select("full_name, role, is_active, must_change_password")
             .eq("id", user.id)
             .single(),
         ]);
@@ -102,6 +102,11 @@ export default function StoreDashboardLayout({
           !profileResult.data.is_active
         ) {
           throw new Error("PROFILE_NOT_FOUND");
+        }
+        
+        if (profileResult.data.must_change_password) {
+          router.replace("/change-password");
+          return;
         }
 
         if (isMounted) {

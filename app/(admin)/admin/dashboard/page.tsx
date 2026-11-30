@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -29,7 +30,7 @@ export default function AdminDashboardPage() {
 
       {isLoading ? (
         <p className="py-8 text-center text-muted">
-          Cargando información...
+          {t.loading}
         </p>
       ) : (
         <>

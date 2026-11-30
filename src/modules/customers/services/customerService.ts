@@ -1,5 +1,6 @@
 
 import { createClient } from "@/src/shared/supabase/client";
+
 import type {
   Customer,
   CreateCustomerDTO,
@@ -83,7 +84,8 @@ export async function getCustomersData(
     stats: {
       totalCustomers: allCustomers.length,
       totalCreditLimit: allCustomers.reduce(
-        (total, customer) => total + Number(customer.credit_limit || 0),
+        (total, customer) =>
+          total + Number(customer.credit_limit || 0),
         0
       ),
     },
@@ -93,17 +95,23 @@ export async function getCustomersData(
 export async function createCustomer(
   customer: CreateCustomerDTO
 ): Promise<Customer> {
-  const supabase = createClient();
+  const response = await fetch("/api/admin/customers", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(customer),
+  });
 
-  const { data, error } = await supabase
-    .from("customers")
-    .insert(customer)
-    .select(CUSTOMER_SELECT)
-    .single();
+  const result = await response.json();
 
-  if (error) throw error;
+  if (!response.ok) {
+    throw new Error(
+      result.error || "CUSTOMER_CREATE_FAILED"
+    );
+  }
 
-  return data as unknown as Customer;
+  return result.customer as Customer;
 }
 
 export async function updateCustomer(

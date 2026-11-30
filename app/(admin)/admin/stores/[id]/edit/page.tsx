@@ -28,7 +28,6 @@ export default function EditStorePage() {
     message: string;
   } | null>(null);
 
-  // Convierte los códigos de error de la API al idioma seleccionado.
   const getApiErrorMessage = (code?: string): string => {
     if (
       code &&

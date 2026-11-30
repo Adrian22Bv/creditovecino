@@ -1,3 +1,4 @@
+
 import { createClient } from "@/src/shared/supabase/client";
 
 export interface UserProfile {
@@ -5,6 +6,7 @@ export interface UserProfile {
   full_name: string;
   role: "general_admin" | "store_admin" | "customer";
   is_active: boolean;
+  must_change_password: boolean;
 }
 
 export async function signIn(
@@ -24,7 +26,7 @@ export async function signIn(
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, full_name, role, is_active")
+    .select("id, full_name, role, is_active, must_change_password")
     .eq("id", data.user.id)
     .single();
 
@@ -43,6 +45,7 @@ export async function signIn(
 
 export async function signOut() {
   const supabase = createClient();
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {

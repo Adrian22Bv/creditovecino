@@ -33,12 +33,12 @@ const icons = [
 const routes = [
   "/admin/dashboard",
   "/admin/stores",
-  "#",
-  "#",
-  "#",
-  "#",
-  "#",
-  "#",
+  "/admin/products",
+  "/admin/customers",
+  "/admin/purchases",
+  "/admin/payments",
+  "/admin/reports",
+  "/admin/settings",
 ];
 
 interface AdminLayoutProps {

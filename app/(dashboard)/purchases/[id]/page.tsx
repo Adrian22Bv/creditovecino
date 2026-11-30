@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -26,28 +25,24 @@ import {
 } from "@/src/modules/purchases";
 
 import { getCurrentUserStore } from "@/src/modules/stores/services/storeContextService";
+import { useI18n } from "@/src/shared/i18n";
 
-const currency = (amount: number) =>
-  `S/ ${amount.toLocaleString("es-PE", {
+const currency = (amount: number, locale: string) =>
+  amount.toLocaleString(locale, {
+    style: "currency",
+    currency: "PEN",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
 
-const date = (value: string | null) => {
+const date = (value: string | null, locale: string) => {
   if (!value) return "—";
 
-  return new Date(`${value}T00:00:00`).toLocaleDateString("es-PE", {
+  return new Date(`${value}T00:00:00`).toLocaleDateString(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
   });
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pendiente",
-  paid: "Pagado",
-  overdue: "Vencido",
-  cancelled: "Cancelado",
 };
 
 const STATUS_STYLES: Record<string, string> = {
@@ -62,6 +57,10 @@ export default function PurchaseDetailPage() {
   const router = useRouter();
 
   const purchaseId = params.id;
+  const { translations, language } = useI18n();
+  const t = translations.purchaseDetail;
+  const locale =
+    language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-PE";
 
   const [purchase, setPurchase] = useState<PurchaseWithDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -101,7 +100,7 @@ export default function PurchaseDetailPage() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-3">
         <LoaderCircle className="size-8 animate-spin text-primary" />
-        <p className="text-sm text-muted">Cargando detalle de compra...</p>
+        <p className="text-sm text-muted">{t.loading}</p>
       </div>
     );
   }
@@ -112,7 +111,7 @@ export default function PurchaseDetailPage() {
         <AlertCircle className="size-9 text-danger" />
 
         <p className="font-semibold text-ink">
-          No se pudo cargar el detalle de la compra.
+          {t.loadError}
         </p>
 
         <button
@@ -121,7 +120,7 @@ export default function PurchaseDetailPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <RefreshCw className="size-4" />
-          Reintentar
+          {t.retry}
         </button>
       </div>
     );
@@ -133,11 +132,11 @@ export default function PurchaseDetailPage() {
         <ShoppingBag className="size-10 text-muted" />
 
         <h2 className="font-semibold text-ink">
-          Compra no encontrada
+          {t.notFound}
         </h2>
 
         <p className="text-sm text-muted">
-          No se encontró la compra o no tienes acceso a ella.
+          {t.notFoundDescription}
         </p>
 
         <button
@@ -146,7 +145,7 @@ export default function PurchaseDetailPage() {
           className="mt-2 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
         >
           <ArrowLeft className="size-4" />
-          Volver a compras
+          {t.backToPurchases}
         </button>
       </div>
     );
@@ -165,15 +164,15 @@ export default function PurchaseDetailPage() {
             className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-primary"
           >
             <ArrowLeft className="size-4" />
-            Volver a compras
+            {t.backToPurchases}
           </button>
 
           <h1 className="text-2xl font-bold text-ink">
-            Detalle de compra
+            {t.title}
           </h1>
 
           <p className="mt-1 text-sm text-muted">
-            Consulta la información y los productos registrados.
+            {t.subtitle}
           </p>
         </div>
 
@@ -182,37 +181,37 @@ export default function PurchaseDetailPage() {
             STATUS_STYLES[purchase.status] ?? "bg-gray-100 text-gray-700"
           }`}
         >
-          {STATUS_LABELS[purchase.status] ?? purchase.status}
+          {t.status[purchase.status as keyof typeof t.status] ?? purchase.status}
         </span>
       </header>
 
       {/* Resumen */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
-          title="Total de compra"
-          value={currency(purchase.total)}
-          description="Importe registrado"
+          title={t.purchaseTotal}
+          value={currency(purchase.total, locale)}
+          description={t.registeredAmount}
           icon={<Wallet className="size-5" />}
         />
 
         <SummaryCard
-          title="Modalidad"
-          value={isCredit ? "Al crédito" : "Al contado"}
-          description="Forma de compra"
+          title={t.modality}
+          value={isCredit ? t.credit : t.cash}
+          description={t.purchaseMethod}
           icon={<CreditCard className="size-5" />}
         />
 
         <SummaryCard
-          title="Fecha de compra"
-          value={date(purchase.purchase_date)}
-          description="Fecha de registro"
+          title={t.purchaseDate}
+          value={date(purchase.purchase_date, locale)}
+          description={t.registrationDate}
           icon={<CalendarDays className="size-5" />}
         />
 
         <SummaryCard
-          title="Productos"
+          title={t.products}
           value={purchase.items.length.toString()}
-          description="Productos registrados"
+          description={t.registeredProducts}
           icon={<Package className="size-5" />}
         />
       </section>
@@ -226,39 +225,39 @@ export default function PurchaseDetailPage() {
 
           <div>
             <h2 className="font-semibold text-ink">
-              Información del cliente
+              {t.customerInformation}
             </h2>
             <p className="text-xs text-muted">
-              Datos del cliente asociado a la compra
+              {t.customerDescription}
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <InfoItem
-            label="Nombre completo"
+            label={t.fullName}
             value={purchase.customer.full_name}
           />
 
           <InfoItem
-            label="Documento"
+            label={t.document}
             value={purchase.customer.document_number}
           />
 
           <InfoItem
-            label="Teléfono"
-            value={purchase.customer.phone || "No registrado"}
+            label={t.phone}
+            value={purchase.customer.phone || t.notRegistered}
             icon={<Phone className="size-4" />}
           />
 
           <InfoItem
-            label="Correo electrónico"
-            value={purchase.customer.email || "No registrado"}
+            label={t.email}
+            value={purchase.customer.email || t.notRegistered}
           />
 
           <InfoItem
-            label="Dirección"
-            value={purchase.customer.address || "No registrada"}
+            label={t.address}
+            value={purchase.customer.address || t.addressNotRegistered}
             icon={<MapPin className="size-4" />}
           />
         </div>
@@ -268,11 +267,11 @@ export default function PurchaseDetailPage() {
       <section className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="border-b border-line px-5 py-4 sm:px-6">
           <h2 className="font-semibold text-ink">
-            Productos de la compra
+            {t.purchaseProducts}
           </h2>
 
           <p className="mt-1 text-xs text-muted">
-            {purchase.items.length} productos registrados
+            {t.productsCount.replace("{count}", String(purchase.items.length))}
           </p>
         </div>
 
@@ -280,10 +279,10 @@ export default function PurchaseDetailPage() {
           <table className="w-full min-w-[650px] text-left text-sm">
             <thead className="bg-field text-xs uppercase text-muted">
               <tr>
-                <th className="px-6 py-4 font-semibold">Producto</th>
-                <th className="px-6 py-4 font-semibold">Precio unitario</th>
-                <th className="px-6 py-4 font-semibold">Cantidad</th>
-                <th className="px-6 py-4 text-right font-semibold">Subtotal</th>
+                <th className="px-6 py-4 font-semibold">{t.product}</th>
+                <th className="px-6 py-4 font-semibold">{t.unitPrice}</th>
+                <th className="px-6 py-4 font-semibold">{t.quantity}</th>
+                <th className="px-6 py-4 text-right font-semibold">{t.subtotal}</th>
               </tr>
             </thead>
 
@@ -309,22 +308,22 @@ export default function PurchaseDetailPage() {
                           {item.product.name}
                         </p>
                         <p className="mt-0.5 text-xs text-muted">
-                          {item.product.brand || item.product.category || "Producto"}
+                          {item.product.brand || item.product.category || t.product}
                         </p>
                       </div>
                     </div>
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-muted">
-                    {currency(item.unit_price)}
+                    {currency(item.unit_price, locale)}
                   </td>
 
                   <td className="px-6 py-4 text-ink">
-                    {item.quantity} {item.product.unit || "unid."}
+                    {item.quantity} {item.product.unit || t.units}
                   </td>
 
                   <td className="whitespace-nowrap px-6 py-4 text-right font-semibold text-ink">
-                    {currency(item.subtotal ?? item.quantity * item.unit_price)}
+                    {currency(item.subtotal ?? item.quantity * item.unit_price, locale)}
                   </td>
                 </tr>
               ))}
@@ -335,14 +334,14 @@ export default function PurchaseDetailPage() {
         <div className="flex justify-end border-t border-line bg-field/40 px-6 py-5">
           <div className="w-full space-y-2 sm:w-64">
             <div className="flex items-center justify-between text-sm text-muted">
-              <span>Total de productos</span>
+              <span>{t.totalProducts}</span>
               <span>{purchase.items.length}</span>
             </div>
 
             <div className="flex items-center justify-between border-t border-line pt-3">
-              <span className="font-semibold text-ink">Total</span>
+              <span className="font-semibold text-ink">{t.total}</span>
               <span className="text-xl font-bold text-primary-dark">
-                {currency(purchase.total)}
+                {currency(purchase.total, locale)}
               </span>
             </div>
           </div>
@@ -359,38 +358,38 @@ export default function PurchaseDetailPage() {
 
             <div>
               <h2 className="font-semibold text-ink">
-                Información del financiamiento
+                {t.financingInformation}
               </h2>
               <p className="text-xs text-muted">
-                Condiciones de la compra al crédito
+                {t.creditConditions}
               </p>
             </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <InfoItem
-              label="Modalidad de crédito"
+              label={t.creditModality}
               value={
                 purchase.credit_modality === "installments"
-                  ? "Por cuotas"
+                  ? t.installments
                   : purchase.credit_modality === "end_of_month"
-                    ? "Fin de mes"
-                    : "No especificada"
+                    ? t.endOfMonth
+                    : t.notSpecified
               }
             />
 
             <InfoItem
-              label="Meses de financiamiento"
+              label={t.financingMonths}
               value={
                 purchase.financing_months
-                  ? `${purchase.financing_months} meses`
-                  : "No especificado"
+                  ? `${purchase.financing_months} ${t.months}`
+                  : t.notSpecified
               }
             />
 
             <InfoItem
-              label="Fecha de pago esperada"
-              value={date(purchase.expected_payment_date)}
+              label={t.expectedPaymentDate}
+              value={date(purchase.expected_payment_date, locale)}
               icon={<CalendarDays className="size-4" />}
             />
           </div>
@@ -406,10 +405,10 @@ export default function PurchaseDetailPage() {
 
               <div>
                 <h2 className="font-semibold text-ink">
-                  Cronograma de cuotas
+                  {t.installmentSchedule}
                 </h2>
                 <p className="mt-1 text-xs text-muted">
-                  {purchase.installments.length} cuotas programadas
+                  {t.scheduledInstallments.replace("{count}", String(purchase.installments.length))}
                 </p>
               </div>
             </div>
@@ -419,12 +418,12 @@ export default function PurchaseDetailPage() {
             <table className="w-full min-w-[750px] text-left text-sm">
               <thead className="bg-field text-xs uppercase text-muted">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">N.º</th>
-                  <th className="px-5 py-4 font-semibold">Vencimiento</th>
-                  <th className="px-5 py-4 font-semibold">Amortización</th>
-                  <th className="px-5 py-4 font-semibold">Interés</th>
-                  <th className="px-5 py-4 font-semibold">Cuota</th>
-                  <th className="px-5 py-4 font-semibold">Saldo final</th>
+                  <th className="px-5 py-4 font-semibold">{t.number}</th>
+                  <th className="px-5 py-4 font-semibold">{t.dueDate}</th>
+                  <th className="px-5 py-4 font-semibold">{t.amortization}</th>
+                  <th className="px-5 py-4 font-semibold">{t.interest}</th>
+                  <th className="px-5 py-4 font-semibold">{t.installment}</th>
+                  <th className="px-5 py-4 font-semibold">{t.endingBalance}</th>
                 </tr>
               </thead>
 
@@ -439,23 +438,23 @@ export default function PurchaseDetailPage() {
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 text-muted">
-                        {date(installment.due_date)}
+                        {date(installment.due_date, locale)}
                       </td>
 
                       <td className="px-5 py-4 text-ink">
-                        {currency(installment.amortization)}
+                        {currency(installment.amortization, locale)}
                       </td>
 
                       <td className="px-5 py-4 text-muted">
-                        {currency(installment.interest)}
+                        {currency(installment.interest, locale)}
                       </td>
 
                       <td className="px-5 py-4 font-semibold text-ink">
-                        {currency(installment.installment_amount)}
+                        {currency(installment.installment_amount, locale)}
                       </td>
 
                       <td className="px-5 py-4 text-muted">
-                        {currency(installment.ending_balance)}
+                        {currency(installment.ending_balance, locale)}
                       </td>
                     </tr>
                   ))}
@@ -468,7 +467,7 @@ export default function PurchaseDetailPage() {
       {isCredit && purchase.installments.length === 0 && (
         <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
           <CheckCircle2 className="size-5 shrink-0" />
-          Esta compra no tiene cuotas registradas. Consulta las condiciones de financiamiento para conocer su vencimiento.
+          {t.noInstallmentsMessage}
         </div>
       )}
     </div>

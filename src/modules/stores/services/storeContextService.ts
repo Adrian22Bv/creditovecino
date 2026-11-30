@@ -1,4 +1,3 @@
-
 import { createClient } from "@/src/shared/supabase/client";
 
 export interface CurrentUserStore {
@@ -22,10 +21,11 @@ export async function getCurrentUserStore(): Promise<CurrentUserStore> {
   const { data: store, error: storeError } = await supabase
     .from("stores")
     .select("id, name, owner_user_id")
-    .eq("owner_user_id", user.id)
+    .eq("store_admin_user_id", user.id)
     .single();
 
   if (storeError || !store) {
+    console.error("Error finding assigned store:", storeError);
     throw new Error("STORE_NOT_FOUND");
   }
 
